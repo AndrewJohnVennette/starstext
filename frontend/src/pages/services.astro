@@ -186,12 +186,8 @@ document.addEventListener('DOMContentLoaded', () => {
     const lnInput          = document.getElementById('last-name');
     const emInput          = document.getElementById('email');
     const destSelect       = document.getElementById('destinationSelect');
-    const payloadCheckboxes = [
-        document.getElementById('Text1'),
-        document.getElementById('Picture1'),
-        document.getElementById('Audio1'),
-        document.getElementById('Video1'),
-    ].filter(Boolean);
+    // Payload checkboxes are rendered dynamically by PayloadBlock, so look them up on demand.
+    const payloadCheckboxes = () => [...document.querySelectorAll('#card-payload input.payloadToggle')];
 
     const paymentLink  = document.getElementById('proceed-to-payment');
     const overlay      = document.getElementById('sw-modal-overlay');
@@ -214,7 +210,7 @@ document.addEventListener('DOMContentLoaded', () => {
         if (!ln)              issues.push('Last name is required.');
         if (!validEmail(em))  issues.push('A valid email address is required.');
         if (!destSelect?.value) issues.push('Please select a destination.');
-        if (!payloadCheckboxes.some(cb => cb.checked)) issues.push('Select at least one payload option (Text, Picture, Audio, or Video).');
+        if (!payloadCheckboxes().some(cb => cb.checked)) issues.push('Select at least one payload option (Text, Photo, Audio, or Video).');
 
         return issues;
     }

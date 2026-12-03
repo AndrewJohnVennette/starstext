@@ -136,6 +136,11 @@ userTestStyles.replaceSync(`
         display: none;
     }
 
+    /* Slotted light DOM content; its <title> is only used for the tab label */
+    ::slotted(content) {
+        display: block;
+    }
+
     /* Responsive styles for tablet devices */
     @media (max-width: 768px) {
         :host {
@@ -219,19 +224,13 @@ userTestStyles.replaceSync(`
 `);
 
 class PaymentTab extends HTMLElement {
-    // Private method/function declared cleanly
-    #text = "I'm Here!!!";
-    #count = () => {
-        console.log(this.#text);
-    };
-
     // Unique group name per instance, so multiple widgets cannot clash
     #groupName = `gea-pay-tab-${++instanceCount}`;
 
     // Per-instance rules generated from the number of light DOM tabs
     #tabStyles = new CSSStyleSheet();
 
-    // Used to avoid rebuilding the same light DOM twice
+    // Used to avoid rebuilding the same tabs twice
     #renderedSignature = '';
 
     /**
@@ -247,14 +246,12 @@ class PaymentTab extends HTMLElement {
         this.shadowRoot.appendChild(userTestTemplate.content.cloneNode(true));
 
         // Cache the internal references once, reused in connect/disconnect
-        this._widget = this.shadowRoot.querySelector('.widget');
         this._tabs = this.shadowRoot.querySelector('.tabs');
         this._tabContent = this.shadowRoot.querySelector('.tab-content');
         this._slot = this.shadowRoot.querySelector('slot');
     }
 
     connectedCallback() {
-        this._widget.addEventListener('mouseenter', this);
         this._slot.addEventListener('slotchange', this);
 
         // Render immediately if the light DOM was already parsed
@@ -262,12 +259,13 @@ class PaymentTab extends HTMLElement {
     }
 
     disconnectedCallback() {
-        this._widget.removeEventListener('mouseenter', this);
         this._slot.removeEventListener('slotchange', this);
     }
 
     /**
-    * Build the CSS-only tab structure from the light DOM
+    * Build the CSS-only tab structure from the light DOM.
+    * Each <content> stays in the light DOM and is shown in its panel
+    * through a named slot, so page styles, IDs and scripts keep working.
     */
     #render() {
         const items = [...this.querySelectorAll(':scope > content')];
@@ -277,12 +275,12 @@ class PaymentTab extends HTMLElement {
             return;
         }
 
-        // Avoid rebuilding when the same light DOM is reported again
-        const signature = items
-            .map(item => `${item.querySelector(':scope > title')?.textContent ?? ''}|${item.querySelector(':scope > main')?.innerHTML ?? ''}`)
-            .join('\u0000');
+        const titles = items.map((item, index) =>
+            item.querySelector(':scope > title')?.textContent.trim() || `Tab ${index + 1}`);
 
-        if (signature === this.#renderedSignature) {
+        // Avoid rebuilding when the same tabs are reported again
+        const signature = titles.join('\u0000');
+        if (signature === this.#renderedSignature && items.every((item) => item.slot)) {
             return;
         }
         this.#renderedSignature = signature;
@@ -292,8 +290,7 @@ class PaymentTab extends HTMLElement {
 
         items.forEach((item, index) => {
             const tabNumber = index + 1;
-            const title = item.querySelector(':scope > title')?.textContent.trim() || `Tab ${tabNumber}`;
-            const main = item.querySelector(':scope > main');
+            const slotName = `tab-${tabNumber}`;
 
             // Radio input drives the CSS-only active state
             const input = document.createElement('input');
@@ -305,18 +302,19 @@ class PaymentTab extends HTMLElement {
             // Label displays the light DOM title
             const label = document.createElement('label');
             label.htmlFor = input.id;
-            label.textContent = title;
+            label.textContent = titles[index];
 
             this._tabs.append(input, label);
 
-            // Panel holds a copy of the light DOM main content
+            // Panel shows the light DOM <content> through a named slot
             const panel = document.createElement('div');
             panel.className = `tab-content-${tabNumber}`;
 
-            if (main) {
-                panel.append(main.cloneNode(true));
-            }
+            const slot = document.createElement('slot');
+            slot.name = slotName;
+            panel.append(slot);
 
+            item.slot = slotName;
             this._tabContent.append(panel);
         });
 
@@ -352,18 +350,6 @@ class PaymentTab extends HTMLElement {
     * @param {Event} event The event object
     */
     handleEvent(event) {
-        this.#handleEvent(event);
-    }
-
-    /**
-    * Handle events using EventListener object interface
-    * @param  {Event} event The event object
-    */
-    #handleEvent(event) {
-        if (event.type === 'mouseenter') {
-            this.#count(); // Call the private method with parentheses
-        }
-
         if (event.type === 'slotchange') {
             this.#render();
         }

@@ -1,14 +1,6 @@
 ---
-interface Props {
-    item:{
-        itemName:string
-        itemPrice:number
-        itemID:number
-        itemInStock:number
-        itemWeight:number
-    }
-}
-const {item} = Astro.props
+// Payload options are built in the browser from the IndexedDB "localPriceTable".
+// The user's choices (item IDs, text and files) are saved in the IndexedDB "payload".
 ---
 <section class="servicePage">
     <h2>Some text some text some text</h2>
@@ -16,53 +8,67 @@ const {item} = Astro.props
         <label>Payload</label>
         <span>* Pick at list one option</span>
 
-        <section class="center">
-            <label class="checkBoxLabel" for="Text1">Text: &ensp; <span id="payloadTextPrice">$7.50</span>   </label>
-            <input type="checkbox" name="" id="Text1" />
-            <article class="select-outer">
-                <h1>HELLO</h1>
-            </article>
-        </section>
-
-        <section class="center">
-            <label class="checkBoxLabel" for="Picture1">Picture: &ensp; <span id="payloadPicturePrice">$8.99</span></label>
-            <input type="checkbox" name="" id="Picture1" />
-            <article class="select-outer">
-                <h1>HELLO</h1>
-            </article>
-        </section>
-
-        <section class="center">
-            <label class="checkBoxLabel" for="Audio1">Audio: &ensp; <span id="payloadAudioPrice">$10.50</span></label>
-            <input type="checkbox" name="" id="Audio1" />
-            <article class="select-outer">
-                <h1>HELLO</h1>
-            </article>
-        </section>
-
-        <section class="center">
-            <label class="checkBoxLabel" for="Video1">Video: &ensp; <span id="payloadTextPrice">$15.55</span></label>
-            <input type="checkbox" name="" id="Video1" />
-            <article class="select-outer">
-                <h1>HELLO</h1>
-            </article>
-        </section>
-
+        <div id="payloadItems" aria-live="polite"></div>
+        <p id="payloadStatus" class="payloadStatus">Loading options…</p>
     </article>
+
+    <!-- One payload option: label + price, toggle switch and expanding panel.
+         The panel holds both layouts; the script keeps the one that fits the item:
+         - Text:  50 / 140 switch, textarea and character counter
+         - Files: file picker (Photo / Audio / Video), chosen file and errors
+         - Other: empty panel -->
+    <template id="payloadItemTpl">
+        <section class="center payloadItem">
+            <label class="checkBoxLabel"><b class="itemName"></b>: &ensp; <b class="itemPrice"></b></label>
+            <input type="checkbox" class="payloadToggle" />
+            <article class="select-outer">
+                <div class="select-inner">
+                    <div class="panel">
+
+                        <div class="textPanel">
+                            <fieldset class="sizeSwitch">
+                                <legend class="visuallyHidden">Text length</legend>
+                                <div class="sizeOption">
+                                    <input type="radio" />
+                                    <label class="sizeLabel"></label>
+                                </div>
+                            </fieldset>
+                            <textarea class="payloadText" rows="3" placeholder="Write your message…"></textarea>
+                            <div class="panelFooter">
+                                <p class="panelError" role="alert"></p>
+                                <p class="charCounter"></p>
+                            </div>
+                        </div>
+
+                        <div class="filePanel">
+                            <label class="fileButton">
+                                Choose file
+                                <input type="file" class="payloadFile" />
+                            </label>
+                            <div class="fileInfo" hidden>
+                                <p class="fileName"></p>
+                                <button type="button" class="fileRemove">Remove</button>
+                            </div>
+                            <p class="fileHint"></p>
+                            <p class="panelError" role="alert"></p>
+                        </div>
+
+                    </div>
+                </div>
+            </article>
+        </section>
+    </template>
 </section>
 
 <style>
 /* ************** Payload section        ******************* */
 
-    input:checked[type="checkbox"] ~ .select-outer {
-        height: 70px;
-    }
-
-    /* Display section */
+    /* Display section — opens to fit its content (grid 0fr → 1fr) */
     .select-outer {
+        display: grid;
+        grid-template-rows: 0fr;
         overflow: hidden;
-        transition: height 0.6s cubic-bezier(0.4, 0, 0.2, 1);
-        height: 0px;
+        transition: grid-template-rows 0.6s cubic-bezier(0.4, 0, 0.2, 1);
         width: 60vw;
         max-width: 340px;
         border-top: 2px solid #fff;
@@ -73,10 +79,21 @@ const {item} = Astro.props
         margin-top: 0.5rem;
         margin-bottom: 1.5rem;
     }
-
-    :root{
-        --test:120px;/*TODO:Change the name of the var so something more meaningful. Calculate the correct value*/
+    input:checked[type="checkbox"] ~ .select-outer {
+        grid-template-rows: 1fr;
     }
+    .select-inner {
+        min-height: 0;
+        overflow: hidden;
+    }
+    .panel {
+        padding: 0.8rem;
+    }
+    .panel:empty {
+        padding: 0;
+        min-height: 70px;
+    }
+
     #card-payload{
         display: grid;
         align-items: center;
@@ -89,6 +106,7 @@ const {item} = Astro.props
         background: var(--surface);
         margin: 1.8rem auto;
         width: 45vw;
+        box-sizing: border-box;
         box-shadow: 0 0 0 1px rgba(255,255,255,.04) inset,0 8px 40px rgba(0,0,0,.55);
         label+span{
             color: #ed1207;
@@ -101,27 +119,42 @@ const {item} = Astro.props
     }
     #card-payload section.center{
         margin: 3vh 0;
+        position: relative;
     }
     #card-payload section.center label.checkBoxLabel{
         cursor: pointer;
         margin: -22px 0;
         position: absolute;
         color:#fff;
+        max-width: 100%;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        b { font-weight: inherit; }
     }
+
+    /* Toggle switch. Size is driven by --toggleW / --toggleH so it scales per device. */
     input[type="checkbox"]{
+        --toggleW: 120px;
+        --toggleH: 40px;
         cursor: pointer;
         position: relative;
-        width: var(--test);
-        height: 40px;
+        width: var(--toggleW);
+        height: var(--toggleH);
+        margin: 0;
         /* -webkit-appearance: none; */
         appearance: none;
         background: linear-gradient(0deg, #333, #000);
         outline: none;
-        border-radius: 20px;
+        border-radius: calc(var(--toggleH) / 2);
         box-shadow: 0 0 0 4px #353535, 0 0 0 5px #3e3e3e, 
         inset 0 0 10px rgba(0,0,0,1), 0 5px 20px rgba(0,0,0,.5),
         inset 0 0 15px rgba(0,0,0,.2);
 
+        &:focus-visible{
+            box-shadow: 0 0 0 4px #353535, 0 0 0 5px #6dd1ff,
+            inset 0 0 10px rgba(0,0,0,1), 0 5px 20px rgba(0,0,0,.5);
+        }
         &:checked[type="checkbox"]{
             background: linear-gradient(0deg, #6dd1ff, #20b7ff);
             box-shadow: 0 0 2px #6dd1ff, 0 0 0 4px #353535, 0 0 0 5px #3e3e3e, 
@@ -133,22 +166,22 @@ const {item} = Astro.props
             position: absolute;
             top: 0;
             left: 0;
-            width: 80px;
-            height: 40px;
+            width: calc(var(--toggleW) - var(--toggleH));
+            height: var(--toggleH);
             background: linear-gradient(0deg, #000, #6b6b6b);
-            border-radius: 20px;
+            border-radius: calc(var(--toggleH) / 2);
             box-shadow: 0 0 0 1px #232323;
             transform: scale(.98,.96);
             transition: .4s;
         }
         &:checked[type="checkbox"]::before{
-            left: 40px;
+            left: var(--toggleH);
         }
         &::after{
             content: '';
             position: absolute;
             top: calc(50% - 2px);
-            left: 65px;
+            left: calc(var(--toggleW) - var(--toggleH) - 15px);
             width: 4px;
             height: 4px;
             background: linear-gradient(0deg, #6b6b6b, #000);
@@ -157,10 +190,170 @@ const {item} = Astro.props
         }
         &:checked[type="checkbox"]::after{
             background: #63cdff;
-            left: 105px;
+            left: calc(var(--toggleW) - 15px);
             box-shadow: 0 0 5px #13b3ff, 0 0 15px #13b3ff;
         }
     }
+
+    /* ── Status / "No options available" ─────────────────────── */
+    .payloadStatus{
+        text-align: center;
+        color: #fff;
+        font-size: clamp(.8rem, 2.5vw, 1rem);
+        margin: 1.5rem 0 .5rem;
+    }
+    .payloadStatus:empty{ display: none; }
+
+    /* ── Text panel ──────────────────────────────────────────── */
+    .sizeSwitch{
+        display: flex;
+        flex-wrap: wrap;
+        gap: .5rem;
+        border: none;
+        margin: 0 0 .6rem;
+        padding: 0;
+    }
+    .sizeSwitch[hidden]{ display: none; }
+    .sizeOption{
+        flex: 1 1 0;
+        min-width: 110px;
+        position: relative;
+        input{
+            position: absolute;
+            opacity: 0;
+            pointer-events: none;
+        }
+    }
+    .sizeLabel{
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        min-height: 44px;
+        padding: 0 .8rem;
+        box-sizing: border-box;
+        cursor: pointer;
+        border-radius: 22px;
+        color: #fff;
+        background: linear-gradient(0deg, #333, #000);
+        box-shadow: 0 0 0 2px #353535, 0 0 0 3px #3e3e3e, inset 0 0 10px rgba(0,0,0,1);
+        transition: background .4s, box-shadow .4s;
+        text-align: center;
+    }
+    .sizeOption input:checked + .sizeLabel{
+        background: linear-gradient(0deg, #6dd1ff, #20b7ff);
+        color: #000;
+        box-shadow: 0 0 2px #6dd1ff, 0 0 0 2px #353535, 0 0 0 3px #3e3e3e;
+    }
+    .sizeOption input:focus-visible + .sizeLabel{
+        box-shadow: 0 0 0 2px #353535, 0 0 0 3px #6dd1ff;
+    }
+
+    .payloadText{
+        display: block;
+        width: 100%;
+        box-sizing: border-box;
+        min-height: clamp(4.5rem, 12vh, 6.5rem);
+        resize: vertical;
+        background: transparent;
+        color: #fff;
+        border: 1px solid rgba(255,255,255,.6);
+        border-radius: 7px;
+        padding: .5rem .6rem;
+        font-family: var(--basicFontFamily);
+        font-size: max(var(--basicFontSize), 12px);
+        line-height: 1.4;
+        outline: none;
+        &:focus{ border-color: #6dd1ff; box-shadow: 0 0 5px #13b3ff; }
+    }
+    .panelFooter{
+        display: flex;
+        justify-content: space-between;
+        align-items: flex-start;
+        gap: .5rem;
+    }
+    .charCounter{
+        margin: .3rem 0 0;
+        margin-left: auto;
+        color: #fff;
+        white-space: nowrap;
+    }
+    .charCounter.limit{ color: #ed1207; }
+    .panelError{
+        margin: .3rem 0 0;
+        color: #ed1207;
+        font-family: 'Lucida Sans', 'Lucida Sans Regular', 'Lucida Grande', 'Lucida Sans Unicode', Geneva, Verdana, sans-serif;
+        font-weight: 700;
+        font-size: small;
+        overflow-wrap: anywhere;
+    }
+    .panelError:empty{ display: none; }
+
+    /* ── File panel ──────────────────────────────────────────── */
+    .fileButton{
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        min-height: 44px;
+        width: 100%;
+        box-sizing: border-box;
+        cursor: pointer;
+        border-radius: 22px;
+        color: #fff;
+        background: linear-gradient(0deg, #333, #000);
+        box-shadow: 0 0 0 2px #353535, 0 0 0 3px #3e3e3e, inset 0 0 10px rgba(0,0,0,1);
+        &:hover{ box-shadow: 0 0 2px #6dd1ff, 0 0 0 2px #353535, 0 0 0 3px #6dd1ff; }
+        &:focus-within{ box-shadow: 0 0 0 2px #353535, 0 0 0 3px #6dd1ff; }
+        input{
+            position: absolute;
+            width: 1px;
+            height: 1px;
+            opacity: 0;
+        }
+    }
+    .fileInfo{
+        display: flex;
+        align-items: center;
+        gap: .5rem;
+        margin-top: .6rem;
+    }
+    .fileInfo[hidden]{ display: none; }
+    .fileName{
+        flex: 1;
+        min-width: 0;
+        margin: 0;
+        color: #63cdff;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+    }
+    .fileRemove{
+        flex: none;
+        min-height: 32px;
+        padding: 0 .8rem;
+        cursor: pointer;
+        border: 1px solid #fff;
+        border-radius: 16px;
+        background: transparent;
+        color: #fff;
+        font-family: var(--basicFontFamily);
+        font-size: var(--basicFontSize);
+        &:hover{ border-color: #ed1207; color: #ed1207; }
+    }
+    .fileHint{
+        margin: .5rem 0 0;
+        color: rgba(255,255,255,.7);
+        font-size: .65rem;
+    }
+
+    .visuallyHidden{
+        position: absolute;
+        width: 1px;
+        height: 1px;
+        overflow: hidden;
+        clip: rect(0 0 0 0);
+        white-space: nowrap;
+    }
+
     #card-destination textarea{
         width: 100%;
         background: transparent;
@@ -170,38 +363,316 @@ const {item} = Astro.props
     }
 
     /* ------------------- Media Query section  -------------------*/
-/* 1. Mobile under 400vw */
+/* 1. Phones up to 599px */
+@media screen and (max-width: 599px) {
+    #card-payload{
+        width: 92vw;
+        padding: 2.6rem 1rem 2rem;
+    }
+    .select-outer{
+        width: 100%;
+        max-width: none;
+    }
+    input[type="checkbox"]{
+        --toggleW: 84px;
+        --toggleH: 28px;
+    }
+    #card-payload section.center label.checkBoxLabel{
+        margin: -20px 0;
+    }
+    /* Prevents iOS from zooming into the textarea */
+    .payloadText{ font-size: 16px; }
+}
+
+/* Phones under 400px keep the shared mobile variables */
 @media screen and (max-width: 400px) {
-    /* Your mobile styles here */
     #card-payload{
         padding: var(--servicePaddingMobileLess400);
         margin: var(--serviceMarginMobileLess400);
-        width: var(--serviceWidthMobileLess400);
+        width: max(var(--serviceWidthMobileLess400), 88vw);
+    }
+}
+
+/* Very narrow phones: stack the 50 / 140 switch */
+@media screen and (max-width: 340px) {
+    .sizeSwitch{ flex-direction: column; }
+}
+
+/* 2. Large phones / small tablets between 600px and 799px */
+@media screen and (min-width: 600px) and (max-width: 799.98px) {
+    #card-payload{
+        width: 80vw;
+    }
+    .select-outer{
+        width: 100%;
+        max-width: 420px;
     }
     input[type="checkbox"]{
-        height: 20px;
-        &::before{
-            height: 20px;
-        }
-
+        --toggleW: 105px;
+        --toggleH: 35px;
     }
-
-
 }
 
-/* 2. Tables between 800px and 1028px (inclusive) */
+/* 3. Tablets between 800px and 1028px (inclusive) */
 @media screen and (min-width: 800px) and (max-width: 1028px) {
-    /* Your tablet/mid-size styles here */
-
+    #card-payload{
+        width: 65vw;
+    }
+    .select-outer{
+        width: 50vw;
+        max-width: 460px;
+    }
 }
 
-/* 3. Everything above 1028px */
+/* 4. Everything above 1028px */
 @media screen and (min-width: 1028.01px) { 
-    /* Your desktop/large screen styles here */
-
+    /* Desktop keeps the base styles above */
 }
 </style>
 
 <script>
+import { getAllLocalItems, initLocalPriceTable } from '../services/localPriceTable.js';
+import {
+    ruleFor, initPayload, getSelected, getEntry, addItem, removeItem,
+    setText, setFile, clearFile, countChars, truncateChars,
+} from '../services/payloadStore.js';
+import { ensureSession } from '../services/session.js';
 
+const container = document.getElementById('payloadItems');
+const status    = document.getElementById('payloadStatus');
+const itemTpl   = document.getElementById('payloadItemTpl');
+
+const formatPrice = (cents) => `$${(cents / 100).toFixed(2)}`;
+const formatSize  = (bytes) => bytes >= 1024 * 1024
+    ? `${(bytes / (1024 * 1024)).toFixed(1)} MB`
+    : `${Math.max(1, Math.round(bytes / 1024))} KB`;
+
+// Clones payloadItemTpl and keeps only the panel layout this item needs.
+function createOption(id, name, price, layout) {
+    const node    = itemTpl.content.cloneNode(true);
+    const section = node.querySelector('section');
+    const label   = section.querySelector('.checkBoxLabel');
+    const toggle  = section.querySelector('.payloadToggle');
+    const panel   = section.querySelector('.panel');
+
+    toggle.id = id;
+    label.htmlFor = id;
+    section.querySelector('.itemName').textContent  = name;
+    section.querySelector('.itemPrice').textContent = price;
+
+    if (layout === 'text') panel.querySelector('.filePanel').remove();
+    else if (layout === 'file') panel.querySelector('.textPanel').remove();
+    else panel.replaceChildren();
+
+    container.appendChild(node);
+    return { toggle, panel, priceEl: section.querySelector('.itemPrice') };
+}
+
+// ── Text option with 50 / 140 switch ────────────────────────────────────────
+function renderText(textItems, selectedMap) {
+    const saved = textItems.find((i) => selectedMap.has(i.itemID));
+    let current = saved ?? textItems[0];
+
+    // Only one text size may be stored.
+    for (const i of textItems) {
+        if (i !== current && selectedMap.has(i.itemID)) removeItem(i.itemID);
+    }
+
+    const { toggle, panel, priceEl } = createOption('payload-text', 'Text', formatPrice(current.itemPrice), 'text');
+
+    const sizeSwitch = panel.querySelector('.sizeSwitch');
+    const prototype  = sizeSwitch.querySelector('.sizeOption');
+    const textarea   = panel.querySelector('.payloadText');
+    const counter    = panel.querySelector('.charCounter');
+    const errorEl    = panel.querySelector('.panelError');
+    const maxOf      = (item) => item.itemWeight;
+
+    const radios = textItems.map((item) => {
+        const option = prototype.cloneNode(true);
+        const radio  = option.querySelector('input');
+        const label  = option.querySelector('label');
+        radio.name   = 'payload-text-size';
+        radio.id     = `payload-text-${item.itemID}`;
+        radio.value  = item.itemID;
+        radio.checked = item === current;
+        label.htmlFor = radio.id;
+        label.textContent = `${maxOf(item)} chars`;
+        sizeSwitch.appendChild(option);
+        return radio;
+    });
+    prototype.remove();
+    sizeSwitch.hidden = textItems.length < 2;
+
+    function updateCounter() {
+        const n = countChars(textarea.value);
+        counter.textContent = `${n} / ${maxOf(current)}`;
+        counter.classList.toggle('limit', n >= maxOf(current));
+    }
+
+    let saveTimer;
+    function saveText() {
+        clearTimeout(saveTimer);
+        saveTimer = setTimeout(() => {
+            if (toggle.checked) setText(current.itemID, textarea.value).catch((e) => { errorEl.textContent = e.message; });
+        }, 300);
+    }
+
+    if (saved) {
+        toggle.checked = true;
+        textarea.value = truncateChars(selectedMap.get(saved.itemID).text ?? '', maxOf(current));
+    }
+    updateCounter();
+
+    toggle.addEventListener('change', async () => {
+        errorEl.textContent = '';
+        clearTimeout(saveTimer);
+        if (toggle.checked) await addItem(current, { text: textarea.value });
+        else await removeItem(current.itemID);
+    });
+
+    textarea.addEventListener('input', () => {
+        errorEl.textContent = '';
+        if (countChars(textarea.value) > maxOf(current)) {
+            textarea.value = truncateChars(textarea.value, maxOf(current));
+            errorEl.textContent = `Text can be at most ${maxOf(current)} characters.`;
+        }
+        updateCounter();
+        saveText();
+    });
+
+    radios.forEach((radio) => radio.addEventListener('change', async () => {
+        const next = textItems.find((i) => String(i.itemID) === radio.value);
+        if (!next || next === current) return;
+
+        const max = maxOf(next);
+        if (countChars(textarea.value) > max) {
+            const ok = confirm(`Your text is longer than ${max} characters. It will be shortened. Continue?`);
+            if (!ok) {
+                radios.find((r) => r.value === String(current.itemID)).checked = true;
+                return;
+            }
+            textarea.value = truncateChars(textarea.value, max);
+        }
+
+        const previous = current;
+        current = next;
+        priceEl.textContent = formatPrice(current.itemPrice);
+        updateCounter();
+        errorEl.textContent = '';
+
+        if (toggle.checked) {
+            clearTimeout(saveTimer);
+            await removeItem(previous.itemID);
+            await addItem(current, { text: textarea.value });
+        }
+    }));
+}
+
+// ── File options (Photo / Audio / Video) ────────────────────────────────────
+function renderFile(item, rule, entry) {
+    const { toggle, panel } = createOption(`payload-${item.itemID}`, item.itemName, formatPrice(item.itemPrice), 'file');
+
+    const input   = panel.querySelector('.payloadFile');
+    const info    = panel.querySelector('.fileInfo');
+    const nameEl  = panel.querySelector('.fileName');
+    const errorEl = panel.querySelector('.panelError');
+    input.accept  = rule.accept;
+    panel.querySelector('.fileHint').textContent = `${rule.label} — max ${rule.maxMB} MB`;
+
+    function showFile(name, size) {
+        info.hidden = !name;
+        nameEl.textContent = name ? `${name} (${formatSize(size)})` : '';
+        nameEl.title = name ?? '';
+    }
+
+    if (entry) {
+        toggle.checked = true;
+        showFile(entry.fileName, entry.size);
+    }
+
+    toggle.addEventListener('change', async () => {
+        errorEl.textContent = '';
+        if (toggle.checked) {
+            await addItem(item);
+        } else {
+            await removeItem(item.itemID);
+            showFile(null);
+        }
+    });
+
+    input.addEventListener('change', async () => {
+        const file = input.files?.[0];
+        input.value = '';
+        if (!file) return;
+        errorEl.textContent = '';
+        try {
+            if (!toggle.checked) { toggle.checked = true; await addItem(item); }
+            await setFile(item.itemID, file);
+            showFile(file.name, file.size);
+        } catch (err) {
+            errorEl.textContent = err.message;
+            const saved = await getEntry(item.itemID).catch(() => null);
+            showFile(saved?.fileName, saved?.size);
+        }
+    });
+
+    panel.querySelector('.fileRemove').addEventListener('click', async () => {
+        await clearFile(item.itemID);
+        showFile(null);
+        errorEl.textContent = '';
+    });
+}
+
+function renderPlain(item, entry) {
+    const { toggle } = createOption(`payload-${item.itemID}`, item.itemName, formatPrice(item.itemPrice), 'plain');
+    toggle.checked = Boolean(entry);
+    toggle.addEventListener('change', () => toggle.checked ? addItem(item) : removeItem(item.itemID));
+}
+
+async function init() {
+    if (!('indexedDB' in window)) {
+        status.textContent = 'Your browser does not support saving options.';
+        return;
+    }
+    try {
+        // Wait for a pending reset (new tab / refresh) before reading.
+        await ensureSession();
+        await initPayload();
+
+        let items = await getAllLocalItems().catch(() => []);
+        if (!items.length) {
+            await initLocalPriceTable();
+            items = await getAllLocalItems().catch(() => []);
+        }
+
+        const available = items.filter((i) => i.itemAvailable === true);
+        const selected  = await getSelected();
+        const selectedMap = new Map(selected.map((e) => [e.itemID, e]));
+
+        // Drop saved choices for items that are no longer available.
+        const availableIds = new Set(available.map((i) => i.itemID));
+        for (const e of selected) {
+            if (!availableIds.has(e.itemID)) { removeItem(e.itemID); selectedMap.delete(e.itemID); }
+        }
+
+        const textItems = available
+            .filter((i) => ruleFor(i)?.kind === 'text')
+            .sort((a, b) => a.itemWeight - b.itemWeight);
+        const otherItems = available.filter((i) => ruleFor(i)?.kind !== 'text');
+
+        if (textItems.length) renderText(textItems, selectedMap);
+        for (const item of otherItems) {
+            const rule = ruleFor(item);
+            if (rule) renderFile(item, rule, selectedMap.get(item.itemID));
+            else renderPlain(item, selectedMap.get(item.itemID));
+        }
+
+        status.textContent = container.children.length ? '' : 'No options available';
+    } catch (err) {
+        console.error('[PayloadBlock]', err);
+        status.textContent = container.children.length ? '' : 'No options available';
+    }
+}
+
+init();
 </script>

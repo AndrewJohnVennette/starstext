@@ -27,40 +27,114 @@ const apiUrl = import.meta.env.PUBLIC_API_URL;
         <p class="invoice-empty" id="invoiceEmpty">No items selected yet.</p>
     </section>
 
-    <section class="servicePage">
-        <article class="card" id="card-payment">
-            <label>Payment Info</label>
+    <!-- Payment tabs: 1 = Credit Card (working), 2 / 3 = visual placeholders -->
+    <gea_pay-tab class="paymentTabs">
+        <content>
+            <title>Credit Card</title>
+            <main>
+                <section class="servicePage">
+                    <article class="card card-payment" id="card-payment">
+                        <label>Payment Info</label>
 
-            <section class="inputBoxData">
-                <input type="text" id="cardNumber" required maxlength="19"
-                    autocomplete="cc-number" inputmode="numeric" placeholder="">
-                <label for="cardNumber">Card Number</label>
-            </section>
+                        <section class="inputBoxData">
+                            <input type="text" id="cardNumber" required maxlength="19"
+                                autocomplete="cc-number" inputmode="numeric" placeholder="">
+                            <label for="cardNumber">Card Number</label>
+                        </section>
 
-            <section class="inputBoxData">
-                <input type="text" id="cardName" required
-                    autocomplete="cc-name" placeholder="">
-                <label for="cardName">Cardholder Name</label>
-            </section>
+                        <section class="inputBoxData">
+                            <input type="text" id="cardName" required
+                                autocomplete="cc-name" placeholder="">
+                            <label for="cardName">Cardholder Name</label>
+                        </section>
 
-            <section class="inputBoxData">
-                <input type="text" id="expDate" required maxlength="5"
-                    autocomplete="cc-exp" inputmode="numeric" placeholder="">
-                <label for="expDate">Expiry Date — MM/YY</label>
-            </section>
+                        <section class="inputBoxData">
+                            <input type="text" id="expDate" required maxlength="5"
+                                autocomplete="cc-exp" inputmode="numeric" placeholder="">
+                            <label for="expDate">Expiry Date — MM/YY</label>
+                        </section>
 
-            <section class="inputBoxData">
-                <input type="text" id="CVC" required maxlength="4"
-                    autocomplete="cc-csc" inputmode="numeric" placeholder="">
-                <label for="CVC">CVC</label>
-            </section>
+                        <section class="inputBoxData">
+                            <input type="text" id="CVC" required maxlength="4"
+                                autocomplete="cc-csc" inputmode="numeric" placeholder="">
+                            <label for="CVC">CVC</label>
+                        </section>
 
-            <div id="pay-btn-wrap" style="display:none; text-align:center; margin-top:1.5rem;">
-                <button id="payBtn" type="button">Pay Now</button>
-            </div>
+                        <div id="pay-btn-wrap" style="display:none; text-align:center; margin-top:1.5rem;">
+                            <button id="payBtn" type="button">Pay Now</button>
+                        </div>
 
-        </article>
-    </section>
+                    </article>
+                </section>
+            </main>
+        </content>
+
+        <content>
+            <title>Mercado Pago</title>
+            <main>
+                <section class="servicePage">
+                    <article class="card card-payment card-placeholder" id="card-payment-2" aria-disabled="true">
+                        <label>Mercado Pago</label>
+
+                        <p class="comingSoon">Coming soon</p>
+
+                        <section class="inputBoxData">
+                            <input type="text" id="cardNumber-2" disabled placeholder="">
+                            <label for="cardNumber-2">Card Number</label>
+                        </section>
+
+                        <section class="inputBoxData">
+                            <input type="text" id="cardName-2" disabled placeholder="">
+                            <label for="cardName-2">Cardholder Name</label>
+                        </section>
+
+                        <section class="inputBoxData">
+                            <input type="text" id="expDate-2" disabled placeholder="">
+                            <label for="expDate-2">Expiry Date — MM/YY</label>
+                        </section>
+
+                        <section class="inputBoxData">
+                            <input type="text" id="CVC-2" disabled placeholder="">
+                            <label for="CVC-2">CVC</label>
+                        </section>
+                    </article>
+                </section>
+            </main>
+        </content>
+
+        <content>
+            <title>Crypto</title>
+            <main>
+                <section class="servicePage">
+                    <article class="card card-payment card-placeholder" id="card-payment-3" aria-disabled="true">
+                        <label>Crypto</label>
+
+                        <p class="comingSoon">Coming soon</p>
+
+                        <section class="inputBoxData">
+                            <input type="text" id="cardNumber-3" disabled placeholder="">
+                            <label for="cardNumber-3">Card Number</label>
+                        </section>
+
+                        <section class="inputBoxData">
+                            <input type="text" id="cardName-3" disabled placeholder="">
+                            <label for="cardName-3">Cardholder Name</label>
+                        </section>
+
+                        <section class="inputBoxData">
+                            <input type="text" id="expDate-3" disabled placeholder="">
+                            <label for="expDate-3">Expiry Date — MM/YY</label>
+                        </section>
+
+                        <section class="inputBoxData">
+                            <input type="text" id="CVC-3" disabled placeholder="">
+                            <label for="CVC-3">CVC</label>
+                        </section>
+                    </article>
+                </section>
+            </main>
+        </content>
+    </gea_pay-tab>
 </section>
 
 
@@ -136,8 +210,49 @@ const apiUrl = import.meta.env.PUBLIC_API_URL;
     display: none;
 }
 
+/* ── Payment tabs (gea_pay-tab) — themed to match the site ── */
+.paymentTabs {
+    --gea-tab-font-family: var(--basicFontFamily);
+    --gea-tab-color: #fff;
+    --gea-tab-bg: var(--surface);
+    --gea-tab-radius: var(--radius);
+    --gea-tab-shadow: 0 0 0 1px rgba(255,255,255,.04) inset, 0 8px 40px rgba(0,0,0,.55);
+    --gea-tab-border-color: rgba(255,255,255,.6);
+    --gea-tab-inactive-color: rgba(255,255,255,.55);
+    --gea-tab-active-color: #20b7ff;
+    --gea-tab-marker-bg-start: #1d2b3a;
+    --gea-tab-marker-bg-end: #161b27;
+    --gea-tab-label-font-size: .8rem;
+    --gea-tab-max-width: 640px;
+    --gea-tab-content-padding: 2.2rem 1rem 1rem;
+    --gea-tab-margin: 0 auto;
+
+    display: block;
+    border: var(--border-w) solid var(--border);
+    border-radius: var(--radius);
+    width: fit-content;
+    margin: 1.8rem auto;
+
+    & section.servicePage { margin-top: 0; }
+    & .card-payment { width: 100%; box-sizing: border-box; margin: 0 auto; }
+}
+
+.card-placeholder {
+    opacity: .6;
+    & .inputBoxData input { cursor: not-allowed; }
+}
+
+.comingSoon {
+    text-align: center;
+    color: #20b7ff;
+    letter-spacing: .12em;
+    text-transform: uppercase;
+    font-size: .8rem;
+    margin: 0 0 .5rem;
+}
+
 /* ── Card shell ─────────────────────────────────── */
-#card-payment {
+.card-payment {
     position: relative;
     border: var(--border-w) solid var(--border);
     border-radius: var(--radius);
@@ -227,7 +342,7 @@ const apiUrl = import.meta.env.PUBLIC_API_URL;
 }
 
 @media screen and (max-width: 400px) {
-    #card-payment,
+    .card-payment,
     .InvoiceTable {
         padding: var(--servicePaddingMobileLess400);
         margin:  var(--serviceMarginMobileLess400);
@@ -238,7 +353,12 @@ const apiUrl = import.meta.env.PUBLIC_API_URL;
 </style>
 
 
-<script define:vars={{ TEXT_PRICE, PICTURE_PRICE, AUDIO_PRICE, VIDEO_PRICE, apiUrl }}>
+<script>
+    import '../web-components/gea_pay-tab.js';
+</script>
+
+<!-- <script define:vars={{ TEXT_PRICE, PICTURE_PRICE, AUDIO_PRICE, VIDEO_PRICE, apiUrl }}> -->
+<script define:vars={{}}>
 // ═══════════════════════════════════════════════════════════════════════════
 // ALL const declarations first — define:vars wraps this in a block scope,
 // so anything referenced before its declaration hits the temporal dead zone.

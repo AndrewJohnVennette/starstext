@@ -12,3 +12,18 @@ const Name = "StarsText";
 	<InfiniteSlider></InfiniteSlider>
 	<StockTicker></StockTicker>
 </Layout>
+
+<script>
+	import { initLocalPriceTable } from '../services/localPriceTable.js';
+	import { initPayload } from '../services/payloadStore.js';
+	import { ensureSession, afterLoad } from '../services/session.js';
+
+	// After the landing page loads: refresh prices and make sure "payload" exists.
+	// If the session was just reset, both were already reloaded.
+	const init = async () => {
+		if (await ensureSession()) return;
+		await Promise.all([initLocalPriceTable(), initPayload()]);
+	};
+
+	afterLoad(init);
+</script>

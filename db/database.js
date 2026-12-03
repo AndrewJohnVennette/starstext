@@ -50,8 +50,12 @@ async function initDb() {
             "itemID" INTEGER PRIMARY KEY,
             "itemName" TEXT NOT NULL,
             "itemWeight" INTEGER,
-            "itemPrice" INTEGER
+            "itemPrice" INTEGER,
+            "itemAvailable" BOOLEAN NOT NULL DEFAULT TRUE
         );
+
+        ALTER TABLE items ADD COLUMN IF NOT EXISTS "itemAvailable" BOOLEAN NOT NULL DEFAULT TRUE;
+        ALTER TABLE items DROP COLUMN IF EXISTS "available";
 
         CREATE TABLE IF NOT EXISTS news (
             id SERIAL PRIMARY KEY,
@@ -71,21 +75,27 @@ async function initDb() {
         ALTER TABLE news ALTER COLUMN image SET DEFAULT 'Sagittarius.webp';
     `);
 
-    // Seed items (only if empty)
-    const { rows: [{ count: itemsCount }] } = await pool.query('SELECT COUNT(*) AS count FROM items');
-    if (Number(itemsCount) === 0) {
-        const defaultItems = [
-            [8539734, 'Text', 256, 300],
-            [2226735, 'Photo', 5, 500],
-            [6684982, 'Audio', 7, 700],
-            [3626937, 'Video', 10, 900],
-        ];
-        for (const item of defaultItems) {
-            await pool.query(
-                'INSERT INTO items ("itemID", "itemName", "itemWeight", "itemPrice") VALUES ($1, $2, $3, $4)',
-                item
-            );
-        }
+    // Seed items — inserted or updated on every start so the table always
+    // matches this list. "itemWeight" is the payload limit:
+    // characters for Text items, megabytes (MB) for Photo / Audio / Video.
+    const defaultItems = [
+        [8539734, 'Text 50', 50, 999, true],
+        [8539735, 'Text 140', 140, 1199, true],
+        [2226735, 'Photo', 20, 1599, false],
+        [6684982, 'Audio', 17, 1799, false],   // ~7 min of MP3 at 320 kbps
+        [3626937, 'Video', 60, 2599, false],
+    ];
+    for (const item of defaultItems) {
+        await pool.query(
+            `INSERT INTO items ("itemID", "itemName", "itemWeight", "itemPrice", "itemAvailable")
+             VALUES ($1, $2, $3, $4, $5)
+             ON CONFLICT ("itemID") DO UPDATE SET
+                "itemName"      = EXCLUDED."itemName",
+                "itemWeight"    = EXCLUDED."itemWeight",
+                "itemPrice"     = EXCLUDED."itemPrice",
+                "itemAvailable" = EXCLUDED."itemAvailable"`,
+            item
+        );
     }
 
     // Seed news (only if empty)

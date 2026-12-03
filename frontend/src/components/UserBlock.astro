@@ -6,17 +6,35 @@
     <h2>Some text some text some text</h2>
     <article class="card" id="card-user">
         <label>User</label>
-        <section class="inputBoxData">
+        <span>* All field are a required</span>
+        <!-- <section class="inputBoxData">
             <input type="text" id="first-name"required="required" placeholder="  First Name">
             <span>* This is a required field</span>
-        </section>
+        </section> -->
+
         <section class="inputBoxData">
+            <input type="text" id="first-name" required="required" autocomplete="cc-firstName" inputmode="text" placeholder="">
+            <label for="cardNumber">First Name</label>
+        </section>
+
+        <!-- <section class="inputBoxData">
             <input type="text" id="last-name" required="required" placeholder="  First Last">
             <span>* This is a required field</span>
-        </section>
+        </section> -->
+
         <section class="inputBoxData">
+            <input type="text" id="last-name" required="required"  autocomplete="cc-firstLast" inputmode="text" placeholder="">
+            <label for="cardNumber">Last Name</label>
+        </section>
+
+        <!-- <section class="inputBoxData">
             <input type="email" id="email" required="required"  placeholder="  Email">
             <span>* This is a required field</span>
+        </section> -->
+
+        <section class="inputBoxData">
+            <input type="text" id="email" required="required"  autocomplete="cc-email" inputmode="text" placeholder="">
+            <label for="cardNumber">Email</label>
         </section>
     </article>
 </section>
@@ -211,14 +229,14 @@
 //           "cosmoscarrier"  →  { firstName, lastName, email }
 //   3. A de-dupe guard prevents re-sending the exact same values.
 // ─────────────────────────────────────────────────────────────────
- 
+
 const _fnInput    = document.getElementById('first-name');
 const _lnInput    = document.getElementById('last-name');
 const _emInput    = document.getElementById('email');
- 
+
 let   _saveTimer  = null;
 let   _savedKey   = '';         // prevents duplicate requests
- 
+
 /** True when every field is non-empty and email is well-formed. */
 function _allFilled() {
     const fn = _fnInput.value.trim();
@@ -226,22 +244,22 @@ function _allFilled() {
     const em = _emInput.value.trim();
     return fn !== '' && ln !== '' && /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(em);
 }
- 
+
 /** Saves to DB and to sessionStorage. */
 async function _saveUser() {
     const firstName = _fnInput.value.trim();
     const lastName  = _lnInput.value.trim();
     const email     = _emInput.value.trim();
- 
+
     // Skip if nothing changed since the last successful save
     const key = `${firstName}|${lastName}|${email}`;
     if (key === _savedKey) return;
- 
+
     // ── 1. Write sessionStorage variable "cosmoscarrier" ──────────
     const cosmoscarrier = { firstName, lastName, email };
     sessionStorage.setItem('cosmoscarrier', JSON.stringify(cosmoscarrier));
     console.log('[UserBlock] cosmoscarrier set:', cosmoscarrier);
- 
+
     // ── 2. Persist to the users table via the API ──────────────────
     try {
         const res = await fetch('http://localhost:3000/api/users', {
@@ -249,9 +267,9 @@ async function _saveUser() {
             headers: { 'Content-Type': 'application/json' },
             body:    JSON.stringify({ firstName, lastName, email }),
         });
- 
+
         const data = await res.json();
- 
+
         if (res.ok) {
             _savedKey = key;
             console.log('[UserBlock] User saved to DB:', data);
@@ -266,14 +284,14 @@ async function _saveUser() {
         console.error('[UserBlock] Network error:', err);
     }
 }
- 
+
 /** Debounced input handler — waits 600 ms after the user stops typing. */
 function _onInput() {
     clearTimeout(_saveTimer);
     if (!_allFilled()) return;
     _saveTimer = setTimeout(_saveUser, 600);
 }
- 
+
 _fnInput.addEventListener('input', _onInput);
 _lnInput.addEventListener('input', _onInput);
 _emInput.addEventListener('input', _onInput);

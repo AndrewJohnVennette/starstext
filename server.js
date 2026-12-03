@@ -8,6 +8,7 @@ const registerRoute = require('./routes/register');
 const usersRoute    = require('./routes/users');
 const paymentRoute  = require('./routes/payment');   // ← NEW
 const newsRoute     = require('./routes/news');       // ← NEW: GET /api/news
+const itemsRoute    = require('./routes/items');      // ← GET /api/items
 
 const { initDb } = require('./db/database');
 
@@ -61,6 +62,7 @@ app.use('/api/register', registerRoute);
 app.use('/api/users',    usersRoute);
 app.use('/api/payment',  paymentRoute);   // ← /api/payment/create-intent  &  /api/payment/confirm
 app.use('/api/news',     newsRoute);       // ← GET /api/news
+app.use('/api/items',    itemsRoute);      // ← GET /api/items
 
 app.get('/api/health', (req, res) => {
     res.json({ status: 'ok', time: new Date().toISOString() });
