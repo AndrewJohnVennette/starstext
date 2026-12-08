@@ -1,5 +1,5 @@
 ---
-import stellarLogo from '../assets/StarsText.png';
+import stellarLogo from '../assets/starstext.webp';
 import LanguageMenu from './LanguageMenu.astro';
 //const { services = "/services"} = Astro.props;
 const { services = "/services",news = "/cosmosnews", info="/info"} = Astro.props;
@@ -79,9 +79,11 @@ const { services = "/services",news = "/cosmosnews", info="/info"} = Astro.props
             gap: var(--gap, 1rem);
     }
     & .logo{
-            width: 20px;
+            width: 130px;
             height: inherit;
-            margin: 2rem;
+            margin: 0 0 0 2rem;
+            border-radius: 50%;
+            border: 1px solid #46494ce9;
     }
     & .mobile-nav-toggle {
         display: none;
