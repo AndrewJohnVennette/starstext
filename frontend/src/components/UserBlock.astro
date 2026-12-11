@@ -1,12 +1,13 @@
 ---
-
+import { useI18n } from '../i18n/index.js';
+const { t } = useI18n(Astro);
 ---
 
 <section class="servicePage">
-    <h2>Some text some text some text</h2>
+    <h2 data-i18n="services.placeholder">{t('services.placeholder', 'Some text some text some text')}</h2>
     <article class="card" id="card-user">
-        <label>User</label>
-        <span>* All field are a required</span>
+        <label data-i18n="services.user">{t('services.user', 'User')}</label>
+        <span data-i18n="services.requiredAll">{t('services.requiredAll', '* All fields are required')}</span>
         <!-- <section class="inputBoxData">
             <input type="text" id="first-name"required="required" placeholder="  First Name">
             <span>* This is a required field</span>
@@ -14,7 +15,7 @@
 
         <section class="inputBoxData">
             <input type="text" id="first-name" required="required" autocomplete="cc-firstName" inputmode="text" placeholder="">
-            <label for="cardNumber">First Name</label>
+            <label for="cardNumber" data-i18n="services.firstName">{t('services.firstName', 'First Name')}</label>
         </section>
 
         <!-- <section class="inputBoxData">
@@ -24,7 +25,7 @@
 
         <section class="inputBoxData">
             <input type="text" id="last-name" required="required"  autocomplete="cc-firstLast" inputmode="text" placeholder="">
-            <label for="cardNumber">Last Name</label>
+            <label for="cardNumber" data-i18n="services.lastName">{t('services.lastName', 'Last Name')}</label>
         </section>
 
         <!-- <section class="inputBoxData">
@@ -34,7 +35,7 @@
 
         <section class="inputBoxData">
             <input type="text" id="email" required="required"  autocomplete="cc-email" inputmode="text" placeholder="">
-            <label for="cardNumber">Email</label>
+            <label for="cardNumber" data-i18n="services.email">{t('services.email', 'Email')}</label>
         </section>
     </article>
 </section>

@@ -4,6 +4,8 @@ import InfiniteSlider from '../components/InfiniteSlider.astro';
 import StockTicker from '../components/StockTicker.astro';
 import Carousel from '../components/Carousel.astro';
 import SeeMoreInfo from '../components/SeeMoreInfo.astro';
+import { useI18n } from '../i18n/index.js';
+const { t } = useI18n(Astro);
 const { services = "/services"} = Astro.props;
 
 import mainImage04 from '../assets/images/background/04star-bottle-1.webp';
@@ -11,14 +13,14 @@ import mainImage04 from '../assets/images/background/04star-bottle-1.webp';
 
 
 const Name = "StarsText";
-let TopColum2 = "SEND YOUR LOVE MESSAGE, BEYOND TIME"
-let TopColum3 = "How will your love message actually get launched into space?"
+let TopColum2 = t('love.title2', 'SEND YOUR LOVE MESSAGE, BEYOND TIME')
+let TopColum3 = t('love.title3', 'How will your love message actually get launched into space?')
 ---
 <Layout title={Name}>
-    <SeeMoreInfo titleColum2 = {TopColum2}, titleColum3 = {TopColum3}>
+    <SeeMoreInfo titleColum2={TopColum2} titleColum3={TopColum3} keyColum2="love.title2" keyColum3="love.title3">
         <p slot="column2">
             In a universe where stars have been holding secrets for millennia, you get to leave a mark that outlives time itself.
-            <a class="blink-02" href={services}>To send your Message, just click here.</a>
+            <a class="blink-02" href={services} data-i18n="cta.sendHere">{t('cta.sendHere', 'To send your message, just click here.')}</a>
             This whole section is made for messages born from love: letters, promises, memories, little sighs that mean everything.  Here, every word you send turns into light—traveling through the cosmic void as living proof of what we feel.
             Because love knows no borders… and now it knows no limits either.   This isn’t just a letter.
             Your love message becomes an offering to the cosmos, a declaration that crosses generations, languages, planets—and stays there for all eternity.

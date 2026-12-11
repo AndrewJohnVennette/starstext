@@ -1,27 +1,29 @@
 ---
-const { titleColum1 = "Sending your message is easy:" } = Astro.props;
-const { titleColum2 } = Astro.props;
-const { titleColum3 } = Astro.props;
+import { useI18n } from '../i18n/index.js';
+const { t } = useI18n(Astro);
+const { titleColum1 = t('seeMore.title', 'Sending your message is easy:'), keyColum1 = 'seeMore.title' } = Astro.props;
+const { titleColum2, keyColum2 } = Astro.props;
+const { titleColum3, keyColum3 } = Astro.props;
 ---
 <main id="custom-layout-wrapper">
     <section class="grid-container">
         <article class="column">
-            <h2>{titleColum1}</h2>
+            <h2 data-i18n={keyColum1}>{titleColum1}</h2>
             <ol>
-                <li>Write whatever you want to share</li>
-                <li>We encode it and turn it into a light pulse.</li>
-                <li>We beam it from our Earth station out into deep space.</li>
-                <li>Each message is logged in our digital capsule — you can check exactly when and in which direction it was sent. </li>
-                <li>We use state-of-the-art technology to make sure your light travels the greatest possible distance.</li>
-                <li>We’ll provide you with confirmation that we successfully transmitted what you sent us.</li>
+                <li data-i18n="seeMore.placeholder">{t('seeMore.placeholder', 'Write whatever you want to share')}</li>
+                <li data-i18n="seeMore.step1">{t('seeMore.step1', 'We encode it and turn it into a light pulse.')}</li>
+                <li data-i18n="seeMore.step2">{t('seeMore.step2', 'We beam it from our Earth station out into deep space.')}</li>
+                <li data-i18n="seeMore.step3">{t('seeMore.step3', 'Each message is logged in our digital capsule — you can check exactly when and in which direction it was sent. ')}</li>
+                <li data-i18n="seeMore.step4">{t('seeMore.step4', 'We use state-of-the-art technology to make sure your light travels the greatest possible distance.')}</li>
+                <li data-i18n="seeMore.step5">{t('seeMore.step5', 'We’ll provide you with confirmation that we successfully transmitted what you sent us.')}</li>
             </ol>
         </article>
         <article class="column">
-            <h2>{titleColum2}</h2>
+            <h2 data-i18n={keyColum2}>{titleColum2}</h2>
             <slot name="column2" />
         </article>
         <article class="column">
-            <h2>{titleColum3}</h2>
+            <h2 data-i18n={keyColum3}>{titleColum3}</h2>
             <slot name="column3" />
         </article>
     </section>

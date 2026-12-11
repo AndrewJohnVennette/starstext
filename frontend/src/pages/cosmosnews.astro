@@ -1,5 +1,6 @@
 ---
 import Layout from '../layouts/Layout.astro';
+import { useI18n } from '../i18n/index.js';
 import spaceImage from '../assets/images/newsImages/starun2.webp';
 
 // ─────────────────────────────────────────────────────────────────────────
@@ -34,6 +35,7 @@ try {
     console.error('Error fetching news:', err);
 }
 
+const { t } = useI18n(Astro);
 const Name = "StarsText";
 ---
 
@@ -53,7 +55,7 @@ const Name = "StarsText";
                     <textarea class="text-cell article-Text"></textarea>
                 </section>
                 <aside class="delete-area">
-                    <button type="button" class="delete-btn" title="Delete entry" aria-label="Delete entry">✕</button>
+                    <button type="button" class="delete-btn" title={t('cosmosnews.deleteEntry', 'Delete entry')} aria-label={t('cosmosnews.deleteEntry', 'Delete entry')}>✕</button>
                 </aside>
             </article>
         </template>

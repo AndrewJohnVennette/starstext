@@ -1,28 +1,29 @@
 ---
-
+import { useI18n } from '../i18n/index.js';
+const { t } = useI18n(Astro);
 ---
 <section class="servicePage">
-    <h2>Some text some text some text</h2>
+    <h2 data-i18n="services.placeholder">{t('services.placeholder', 'Some text some text some text')}</h2>
     <article class="card unlocked" id="card-destination">
-        <label>Destination Panel</label>
+        <label data-i18n="services.destinationPanel">{t('services.destinationPanel', 'Destination Panel')}</label>
         <section class="inputBoxData">
             <!-- Dropdown -->
-            <p class="section-title">Destination</p>
+            <p class="section-title" data-i18n="services.destination">{t('services.destination', 'Destination')}</p>
             <section class="select-wrap">
                 <select id="destinationSelect">
-                    <option value="">— Select a destination —</option>
-                    <option value="aries">Aries</option>
-                    <option value="taurus">Taurus</option>
-                    <option value="geminis">Geminis</option>
-                    <option value="cancer">Cancer</option>
-                    <option value="leo">Leo</option>
-                    <option value="virgo">Virgo</option>
-                    <option value="libra">Libra</option>
-                    <option value="scorpio">Scorpio</option>
-                    <option value="sagittarius">Sagittarius</option>
-                    <option value="capricorn">Capricorn</option>
-                    <option value="aquarius">Aquarius</option>
-                    <option value="pisces">Pisces</option>
+                    <option value="" data-i18n="services.selectDestination">{t('services.selectDestination', '— Select a destination —')}</option>
+                    <option value="aries" data-i18n="zodiac.aries">{t('zodiac.aries', 'Aries')}</option>
+                    <option value="taurus" data-i18n="zodiac.taurus">{t('zodiac.taurus', 'Taurus')}</option>
+                    <option value="geminis" data-i18n="zodiac.geminis">{t('zodiac.geminis', 'Geminis')}</option>
+                    <option value="cancer" data-i18n="zodiac.cancer">{t('zodiac.cancer', 'Cancer')}</option>
+                    <option value="leo" data-i18n="zodiac.leo">{t('zodiac.leo', 'Leo')}</option>
+                    <option value="virgo" data-i18n="zodiac.virgo">{t('zodiac.virgo', 'Virgo')}</option>
+                    <option value="libra" data-i18n="zodiac.libra">{t('zodiac.libra', 'Libra')}</option>
+                    <option value="scorpio" data-i18n="zodiac.scorpio">{t('zodiac.scorpio', 'Scorpio')}</option>
+                    <option value="sagittarius" data-i18n="zodiac.sagittarius">{t('zodiac.sagittarius', 'Sagittarius')}</option>
+                    <option value="capricorn" data-i18n="zodiac.capricorn">{t('zodiac.capricorn', 'Capricorn')}</option>
+                    <option value="aquarius" data-i18n="zodiac.aquarius">{t('zodiac.aquarius', 'Aquarius')}</option>
+                    <option value="pisces" data-i18n="zodiac.pisces">{t('zodiac.pisces', 'Pisces')}</option>
                     <option value="centauri">Proxima Centauri b</option>
                     <option value="trappist">Trappist-1</option>
                     <option value="gliese">Gliese 581g</option>
@@ -36,23 +37,23 @@
                     </svg>
                 </span>
             </section>
-            <span>* This is a required field</span>
+            <span data-i18n="services.requiredField">{t('services.requiredField', '* This is a required field')}</span>
             <!-- Info Grid -->
             <section class="info-grid">
                 <div class="info-item">
-                    <span class="info-label">Name: </span>
+                    <span class="info-label" data-i18n="services.name">{t('services.name', 'Name:')}</span>
                     <div class="info-value" id="infoName">—</div>
                 </div>
                 <div class="info-item">
-                    <span class="info-label">Distance: </span>
+                    <span class="info-label" data-i18n="services.distance">{t('services.distance', 'Distance:')}</span>
                     <div class="info-value" id="infoDistance">—</div>
                 </div>
                 <div class="info-item">
-                    <span class="info-label">Location: </span>
+                    <span class="info-label" data-i18n="services.location">{t('services.location', 'Location:')}</span>
                     <div class="info-value" id="infoLocation">—</div>
                 </div>
                 <div class="info-item">
-                    <span class="info-label">Arrival Time: </span>
+                    <span class="info-label" data-i18n="services.arrival">{t('services.arrival', 'Arrival Time:')}</span>
                     <div class="info-value" id="infoArrival">—</div>
                 </div>
             </section>
@@ -61,7 +62,7 @@
 
             <!-- Image -->
             <section class="image-section">
-                <p class="section-title">Destination Image</p>
+                <p class="section-title" data-i18n="services.destinationImage">{t('services.destinationImage', 'Destination Image')}</p>
                 <div class="destination-image-wrap" id="imageWrap">
                     <div class="img-placeholder" id="imgPlaceholder">
                     <svg width="48" height="48" viewBox="0 0 48 48" fill="none">
@@ -69,9 +70,9 @@
                         <line x1="24" y1="4" x2="24" y2="44" stroke="#3d8ef0" stroke-width="1" opacity=".4"/>
                         <line x1="4" y1="24" x2="44" y2="24" stroke="#3d8ef0" stroke-width="1" opacity=".4"/>
                     </svg>
-                    <span>Awaiting selection</span>
+                    <span data-i18n="services.awaiting">{t('services.awaiting', 'Awaiting selection')}</span>
                     </div>
-                    <img id="destImage" src="" alt="Destination" />
+                    <img id="destImage" src="" alt={t('services.destination', 'Destination')} data-i18n-attr="alt:services.destination" />
                     <div class="corner tl"></div>
                     <div class="corner tr"></div>
                     <div class="corner bl"></div>
@@ -83,9 +84,9 @@
 
             <!-- Comments -->
             <section class="comments-section">
-                <p class="section-title">Destination Comments</p>
+                <p class="section-title" data-i18n="services.comments">{t('services.comments', 'Destination Comments')}</p>
                 <div class="destination-image-wrap" id="imageWrap">
-                    <textarea id="destComments" placeholder="Select a destination to load mission notes…" readonly></textarea>
+                    <textarea id="destComments" placeholder={t('services.selectToLoad', 'Select a destination to load mission notes…')} data-i18n-attr="placeholder:services.selectToLoad" readonly></textarea>
                 </div>
             </section>
 

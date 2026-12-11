@@ -3,17 +3,83 @@ import stellarLogo from '../assets/starstext.webp';
 import background from '../assets/background.svg';
 import NavBar from '../components/NavBar.astro';
 import Footer from '../components/Footer.astro';
+import { useI18n } from '../i18n/index.js';
 import '../style/global.css'
 const { title } = Astro.props;
+const { lang, strings } = useI18n(Astro);
+
+// Non-English pages only: give the browser the current dictionary so text
+// written by scripts is right before any request. English is the source text
+// in the markup, so it needs nothing.
+const inlineDictionary = lang === 'en'
+    ? null
+    : JSON.stringify({ lang, strings }).replace(/</g, '\\u003c');
 ---
 <!DOCTYPE html>
-<html lang="en">
+<html lang={lang} data-server-lang={lang}>
 	
 	<head>
 		<meta charset="UTF-8" />
 		<meta name="viewport" content="width=device-width, initial-scale=1.0" />
 		<link rel="icon" type="image/png" sizes="32x32" href={stellarLogo.src}>
 		<title>{title}</title>
+		{inlineDictionary && (
+			<script type="application/json" id="starstext-i18n" set:html={inlineDictionary} />
+		)}
+		<script is:inline>
+			// Runs before the page is painted. When the stored `language-set`
+			// value differs from the language the server rendered (lost or
+			// blocked cookie), hide the page until services/i18n.js has swapped
+			// the text, so the wrong language never flashes. The timer is a
+			// safety net in case the module never runs.
+			(function () {
+				try {
+					var supported = { en: 1, es: 1, fr: 1, 'pt-BR': 1, it: 1 };
+
+					function normalize(tag) {
+						if (!tag) return null;
+						var base = String(tag).toLowerCase().split('-')[0];
+						if (base === 'pt') return 'pt-BR';
+						return base === 'en' || base === 'es' || base === 'fr' || base === 'it'
+							? base
+							: null;
+					}
+
+					// The attribute is written by the server; document.lang may
+					// already have been changed below.
+					var server = document.documentElement.getAttribute('data-server-lang') || 'en';
+					if (supported[server] !== 1) server = 'en';
+
+					var stored = null;
+					try {
+						stored = localStorage.getItem('language-set')
+							|| localStorage.getItem('starstextLang');
+					} catch (e) { /* storage blocked */ }
+					if (supported[stored] !== 1) stored = null;
+
+					// Mirror the order used by services/i18n.js: stored value,
+					// then the server's choice, then the browser's languages.
+					var chosen = stored;
+					if (!chosen && server !== 'en') chosen = server;
+					if (!chosen) {
+						var tags = navigator.languages || [navigator.language || ''];
+						for (var i = 0; i < tags.length; i++) {
+							var found = normalize(tags[i]);
+							if (found) { chosen = found; break; }
+						}
+					}
+					if (!chosen) chosen = 'en';
+
+					if (chosen === server) return;
+
+					document.documentElement.lang = chosen;
+					document.documentElement.setAttribute('data-i18n-pending', '');
+					setTimeout(function () {
+						document.documentElement.removeAttribute('data-i18n-pending');
+					}, 1500);
+				} catch (e) { /* leave the page visible */ }
+			})();
+		</script>
 	</head>
 	<body>
 		<NavBar>
@@ -27,14 +93,66 @@ const { title } = Astro.props;
 </html>
 <script>
 	import { ensureSession, enableUnloadWarning, afterLoad } from '../services/session.js';
+	import { bootstrapLanguage } from '../services/i18n.js';
+
+	// Make this page match the stored `language-set` value (no wave). When the
+	// cookie already did that server-side this is a no-op.
+	bootstrapLanguage();
 
 	// Once the page has loaded: reset the IndexedDB databases on a new tab or refresh.
 	afterLoad(ensureSession);
 	enableUnloadWarning();
 </script>
+<style is:global>
+	/* Page-load translation in progress (stored language differs from the
+	   language the server rendered): keep the wrong language off screen. */
+	html[data-i18n-pending] body {
+		visibility: hidden;
+	}
+
+	/* Wave used when the visitor changes language (see services/i18n.js).
+	   Style A: each element fades/slides out, the text is swapped, then it
+	   comes back — staggered from the top of the page downwards. */
+	[data-i18n].i18n-out,
+	[data-i18n-html].i18n-out,
+	[data-i18n-attr].i18n-out {
+		animation: i18n-out .22s ease-in both;
+		animation-delay: var(--wave, 0ms);
+	}
+	[data-i18n].i18n-in,
+	[data-i18n-html].i18n-in,
+	[data-i18n-attr].i18n-in {
+		animation: i18n-in .36s cubic-bezier(.22, 1, .36, 1) both;
+	}
+
+	@keyframes i18n-out {
+		to {
+			opacity: 0;
+			transform: translateY(.35em);
+			filter: blur(2px);
+		}
+	}
+	@keyframes i18n-in {
+		from {
+			opacity: 0;
+			transform: translateY(-.35em);
+			filter: blur(2px);
+		}
+	}
+
+	@media (prefers-reduced-motion: reduce) {
+		[data-i18n].i18n-out,
+		[data-i18n-html].i18n-out,
+		[data-i18n-attr].i18n-out,
+		[data-i18n].i18n-in,
+		[data-i18n-html].i18n-in,
+		[data-i18n-attr].i18n-in {
+			animation: none;
+		}
+	}
+</style>
 <style>
 	main{
 		width: 100%;
 	}
 </style>
-

@@ -1,14 +1,16 @@
 ---
+import { useI18n } from '../i18n/index.js';
+const { t } = useI18n(Astro);
 const { paymente = "/payment"} = Astro.props;
 ---
 <section class="servicePage">
-    <h2>Some text some text some text</h2>
+    <h2 data-i18n="services.placeholder">{t('services.placeholder', 'Some text some text some text')}</h2>
     <article class="card unlocked" id="check-list">
-        <label>Check List</label>
+        <label data-i18n="services.checkList">{t('services.checkList', 'Check List')}</label>
         <section class="inputBoxData">
             <a href={paymente} class="proceed-to-payment" id="proceed-to-payment">
-                <span id="lng-selectedOp-Payment">
-                    Checkout 
+                <span id="lng-selectedOp-Payment" data-i18n="services.checkout">
+                    {t('services.checkout', 'Checkout')}
                 </span>
             </a>
         </section>

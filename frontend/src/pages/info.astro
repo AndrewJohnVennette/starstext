@@ -4,9 +4,11 @@ import planetBottle from '../assets/images/webp-images/planet-2-blu-starbottle.w
 import laserShip from '../assets/images/webp-images/laser.webp';
 import starBottle from '../assets/images/newsImages/star-bottle-7B.webp';
 import saturnFarewell from '../assets/images/background/new/saturn-farewell.webp';
+import { useI18n } from '../i18n/index.js';
 
 const Name = "StarsText";
 const PageTitle = "StarsText — Info";
+const { t } = useI18n(Astro);
 ---
 
 <Layout title={PageTitle}>
@@ -15,102 +17,64 @@ const PageTitle = "StarsText — Info";
             <span aria-hidden="true">StarsText</span>
             <span class="info-hero__accent">-5</span>
         </h1>
-        <p class="info-hero__tagline">
-            NUESTRA COMPAÑÍA
+        <p class="info-hero__tagline" data-i18n="info.company">
+            {t('info.company', 'OUR COMPANY')}
         </p>
-        <p class="info-hero__lead">
-            Detrás de esta experiencia simple hay un equipo que combina ciencia, tecnología y humanidad. Contamos 
-            con un <b>ingeniero que trabajó en la NASA</b>, cuya experiencia real en proyectos espaciales nos permite 
-            trabajar con precisión, seguridad en cada envío. Junto a él, un <b>Life Coach especializado en 
-            Neurociencia</b> aporta la mirada emocional mostrando cómo un mensaje al universo puede convertirse en un 
-            acto de liberación, de amor, de cierre o de esperanza. Y nuestro <b>ingeniero en informática</b> se encarga 
-            de que todo funcione de manera accesible, rápida y clara, para que cualquier persona —sin 
-            conocimientos técnicos— pueda participar.
+        <p class="info-hero__lead" data-i18n-html="info.heroLead" set:html={t('info.heroLead', 'Behind this simple experience is a team that combines science, technology and humanity. We have an <b>engineer who worked at NASA</b>, whose real experience on space projects lets us work with precision and safety on every send. Alongside him, a <b>Life Coach specialising in Neuroscience</b> brings the emotional perspective, showing how a message to the universe can become an act of release, love, closure or hope. And our <b>computer engineer</b> makes sure everything works in an accessible, fast and clear way, so that anyone — with no technical knowledge — can take part.')} />
+    </section>
+
+    <section class="info-block">
+        <h2 data-i18n="info.mission">{t('info.mission', 'OUR MISSION')}</h2>
+        <p data-i18n="info.missionText1">
+            {t('info.missionText1', 'Our mission is to bring the universe closer to people, so that anyone can send a message into the sky, without complications and with plenty of emotion.')}
+        </p>
+        <p data-i18n="info.missionText2">
+            {t('info.missionText2', 'We want anyone to feel that the sky is a little closer and that, through a beam of light and from anywhere, they can send their message in a simple and moving way.')}
         </p>
     </section>
 
     <section class="info-block">
-        <h2>NUESTRA MISIÓN</h2>
-        <p>
-            Nuestra misión es acercar el universo a la gente, para que cualquiera pueda enviar un mensaje hacia el cielo, sin complicaciones y con mucha emoción.
+        <h2 data-i18n="info.vision">{t('info.vision', 'OUR VISION')}</h2>
+        <p data-i18n="info.visionText1">
+            {t('info.visionText1', 'Our vision is to turn the sky into a nearby place, where anyone can send a message that transcends.')}
         </p>
-        <p>
-            Queremos que cualquier persona pueda sentir que el cielo está un poquito más cerca y que a través de un haz de luz, y desde cualquier lugar, puede enviar su mensaje de una manera simple y emocionante.
-        </p>
-    </section>
-
-    <section class="info-block">
-        <h2>NUESTRA VISIÓN</h2>
-        <p>
-            Nuestra visión es convertir el cielo en un lugar cercano, donde cualquier persona pueda enviar un mensaje que trascienda.
-        </p>
-        <p>
-            Soñamos con un mundo donde hablarle al universo sea tan natural como enviar un mensaje a alguien que queremos.
+        <p data-i18n="info.visionText2">
+            {t('info.visionText2', 'We dream of a world where talking to the universe is as natural as sending a message to someone we love.')}
         </p>
     </section>
 
     <section class="info-feature">
         <article class="info-feature__card">
-            <img src={planetBottle.src} alt="Planet featured image" class="info-feature__img" />
-            <label>COMO FUNCIONA</label>
-            <p>
-                Detrás de esta experiencia simple hay un proceso fascinante:
-                <b>Utilizamos Código binario</b>: el lenguaje universal adoptado por NASA y SETI desde 1984.
-                <b>Haz de luz</b>: la forma más rápida de enviar información al espacio.
-                <b>Dirección del envío</b>: cada lanzamiento se orienta hacia regiones del cielo donde consideramos que el mensaje pueda viajar sin obstáculos.
-                <b>Distancia</b>: tu mensaje puede recorrer cientos, miles, millones y eventualmente billones de kilómetros.
-
+            <img src={planetBottle.src} alt={t('info.imgPlanet', 'Planet featured image')} class="info-feature__img" />
+            <label data-i18n="info.how">{t('info.how', 'HOW IT WORKS')}</label>
+            <p data-i18n-html="info.howText" set:html={t('info.howText', 'Behind this simple experience is a fascinating process: <b>We use binary code</b>: the universal language adopted by NASA and SETI since 1984. <b>Beam of light</b>: the fastest way to send information into space. <b>Sending direction</b>: every launch is aimed at regions of the sky where we believe the message can travel without obstacles. <b>Distance</b>: your message can travel hundreds, thousands, millions and eventually billions of kilometres.')} />
+        </article>
+        <article class="info-feature__card">
+            <img src={laserShip.src} alt={t('info.imgBeam', 'Transmission beam featured image')} class="info-feature__img" />
+            <label data-i18n="info.why">{t('info.why', 'WHY DO IT')}</label>
+            <p data-i18n="info.whyText">
+                {t('info.whyText', 'Because sending a message to the universe is a gesture that connects you with something bigger. It is a way to leave a mark, to say “I was here”, to share what you feel with a sky that is always listening. It is an intimate, emotional and eternal act. A gift for yourself, for someone you love, or for the future.')}
             </p>
         </article>
         <article class="info-feature__card">
-            <img src={laserShip.src} alt="Transmission beam featured image" class="info-feature__img" />
-            <label>PORQUE HACERLO</label>
-            <p>
-                Porque enviar un mensaje al universo es un gesto que te conecta con algo más grande. Es una forma de dejar una huella, de decir “estuve aquí”, de compartir lo que sentís con un cielo que siempre está escuchando.
-                Es un acto íntimo, emocional y eterno. Un regalo para vos, para alguien que amás, o para el futuro.
-            </p>
-        </article>
-        <article class="info-feature__card">
-            <img src={starBottle.src} alt="Constellation bottle featured image" class="info-feature__img" />
-            <label>QUÉ PUEDES ENVIAR</label>
-            <p>
-                <p>
-                    Tu mensaje puede ser lo que vos quieras:
-                    <br>
-                    Un mensaje de amor.
-                    <br>
-                    Un deseo para el futuro.
-                    <br>
-                    Un pensamiento para tu signo del zodiaco.
-                </p>
-            </p>
+            <img src={starBottle.src} alt={t('info.imgConstellation', 'Constellation bottle featured image')} class="info-feature__img" />
+            <label data-i18n="info.what">{t('info.what', 'WHAT YOU CAN SEND')}</label>
+            <p data-i18n-html="info.whatText" set:html={t('info.whatText', 'Your message can be whatever you want:<br>A message of love.<br>A wish for the future.<br>A thought for your zodiac sign.')} />
         </article>
     </section>
 
     <section class="info-block">
-        <h2>SOBRE NOSOTROS</h2>
-        <p>
-            StarsText nació de una idea simple: <b>hacer que cualquier persona pueda enviar su voz al universo.</b>
-            Detrás de esta experiencia hay un equipo pequeño, humano y apasionado, formado por profesionales que creen que el cielo no es solo para mirar, sino también para hablarle.
-            Entre nuestros miembros contamos con:
-        </p>
-        <p>
-            <b>Un ingeniero que trabajó en la NASA</b>, con experiencia real en proyectos espaciales y comunicaciones científicas. Su conocimiento nos permite transformar una idea poética en un proceso seguro, preciso y técnicamente sólido.
-            <b>Un Life Coach especializado en Neurociencia</b>, que aporta la mirada humana: cómo nos conectamos con nuestras emociones, por qué necesitamos dejar huellas, cómo un mensaje al universo puede convertirse en un acto de sanación, amor o trascendencia.
-            <b>Un ingeniero en informática</b>, encargado de convertir tus palabras en código binario, proteger cada mensaje y asegurar que la tecnología funcione de manera simple, rápida y accesible para todos.
-            Somos un equipo que combina ciencia, tecnología y emoción. Creemos que el universo no es un lugar lejano, sino un espacio abierto donde cada persona puede enviar un pensamiento, un deseo, un recuerdo o un mensaje de amor.
-            Creamos StarsText para que vos, desde donde estés, puedas sentir que tus palabras pueden viajar más lejos de lo que imaginas.
-            Porque el cielo no es solo un paisaje: <b>es un destino.</b>
-        </p>
+        <h2 data-i18n="info.about">{t('info.about', 'ABOUT US')}</h2>
+        <p data-i18n-html="info.aboutText" set:html={t('info.aboutText', 'StarsText was born from a simple idea: <b>to let anyone send their voice to the universe.</b> Behind this experience is a small, human and passionate team of professionals who believe the sky is not only for looking at, but also for talking to. Our members include:<br><b>An engineer who worked at NASA</b>, with real experience in space projects and scientific communications. His knowledge lets us turn a poetic idea into a safe, precise and technically solid process.<br><b>A Life Coach specialising in Neuroscience</b>, who brings the human perspective: how we connect with our emotions, why we need to leave marks, how a message to the universe can become an act of healing, love or transcendence.<br><b>A computer engineer</b>, in charge of turning your words into binary code, protecting every message and making sure the technology works simply, quickly and accessibly for everyone.<br>We are a team that combines science, technology and emotion. We believe the universe is not a distant place, but an open space where each person can send a thought, a wish, a memory or a message of love. We created StarsText so that you, wherever you are, can feel that your words can travel farther than you imagine. Because the sky is not just a landscape: <b>it is a destination.</b>')} />
         <div class="info-banner">
-            <img src={saturnFarewell.src} alt="Saturn featured image" class="info-banner__img" />
+            <img src={saturnFarewell.src} alt={t('info.imgSaturn', 'Saturn featured image')} class="info-banner__img" />
             <div class="info-banner__text">
-                <h3>MAS ALLA DEL HORIZONTE</h3>
-                <p>
-                    Hay un punto en el cielo donde la mirada humana deja de alcanzar. Un límite silencioso, invisible, donde termina lo que conocemos y comienza,lo que apenas intuimos. Ese lugar —más allá del horizonte— es el destino de cada mensaje que enviamos. Creemos que el universo no es un territorio reservado para científicos, telescopios o laboratorios. Creemos que el cielo pertenece a todos. A quienes aman, a quienes sueñan, a quienes buscan dejar una huella, a quienes desean que sus palabras viajen más lejos de lo que sus pasos permiten. Por eso creamos esta plataforma: para abrir una puerta entre la vida cotidiana y el cosmos, y permitir que cualquier persona pueda enviar su voz hacia el cielo. Este sitio existe, para recordarte que tu voz importa. Que tus palabras pueden cruzar fronteras invisibles. Que el universo, inmenso y silencioso, también puede ser un lugar donde depositar lo que llevás dentro.
+                <h3 data-i18n="info.beyond">{t('info.beyond', 'BEYOND THE HORIZON')}</h3>
+                <p data-i18n="info.beyondText">
+                    {t('info.beyondText', 'There is a point in the sky where the human gaze can no longer reach. A silent, invisible limit, where what we know ends and what we barely glimpse begins. That place — beyond the horizon — is the destination of every message we send. We believe the universe is not a territory reserved for scientists, telescopes or laboratories. We believe the sky belongs to everyone. To those who love, to those who dream, to those who seek to leave a mark, to those who want their words to travel farther than their steps allow. That is why we created this platform: to open a door between everyday life and the cosmos, and to let anyone send their voice into the sky. This site exists to remind you that your voice matters. That your words can cross invisible borders. That the universe, immense and silent, can also be a place to leave what you carry inside.')}
                 </p>
-                <p>
-                    Más allá del horizonte, tu mensaje sigue viajando. Y eso, para nosotros, es magia.
+                <p data-i18n="info.beyondText2">
+                    {t('info.beyondText2', 'Beyond the horizon, your message keeps travelling. And that, to us, is magic.')}
                 </p>
             </div>
         </div>

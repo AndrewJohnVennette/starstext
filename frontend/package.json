@@ -8,9 +8,12 @@
   "main": "server.js",
   "scripts": {
     "devStart": "astro dev",
+    "predevStart": "node ../scripts/export-translations.js",
     "build": "astro build",
+    "prebuild": "node ../scripts/export-translations.js",
     "start": "node dist/server/entry.mjs",
     "preview": "astro preview",
+    "prepreview": "node ../scripts/export-translations.js",
     "astro": "astro"
   },
   "dependencies": {

@@ -1,15 +1,17 @@
 ---
 // Payload options are built in the browser from the IndexedDB "localPriceTable".
 // The user's choices (item IDs, text and files) are saved in the IndexedDB "payload".
+import { useI18n } from '../i18n/index.js';
+const { t } = useI18n(Astro);
 ---
 <section class="servicePage">
-    <h2>Some text some text some text</h2>
+    <h2 data-i18n="services.placeholder">{t('services.placeholder', 'Some text some text some text')}</h2>
     <article class="card unlocked" id="card-payload">
-        <label>Payload</label>
-        <span>* Pick at list one option</span>
+        <label data-i18n="services.payload">{t('services.payload', 'Payload')}</label>
+        <span data-i18n="services.pickAtLeastOne">{t('services.pickAtLeastOne', '* Pick at least one option')}</span>
 
         <div id="payloadItems" aria-live="polite"></div>
-        <p id="payloadStatus" class="payloadStatus">Loading options…</p>
+        <p id="payloadStatus" class="payloadStatus">{t('services.loadingOptions', 'Loading options…')}</p>
     </article>
 
     <!-- One payload option: label + price, toggle switch and expanding panel.
@@ -27,13 +29,13 @@
 
                         <div class="textPanel">
                             <fieldset class="sizeSwitch">
-                                <legend class="visuallyHidden">Text length</legend>
+                                <legend class="visuallyHidden" data-i18n="services.textLength">{t('services.textLength', 'Text length')}</legend>
                                 <div class="sizeOption">
                                     <input type="radio" />
                                     <label class="sizeLabel"></label>
                                 </div>
                             </fieldset>
-                            <textarea class="payloadText" rows="3" placeholder="Write your message…"></textarea>
+                            <textarea class="payloadText" rows="3" placeholder={t('services.writeMessage', 'Write your message…')} data-i18n-attr="placeholder:services.writeMessage"></textarea>
                             <div class="panelFooter">
                                 <p class="panelError" role="alert"></p>
                                 <p class="charCounter"></p>
@@ -42,12 +44,12 @@
 
                         <div class="filePanel">
                             <label class="fileButton">
-                                Choose file
+                                <span data-i18n="services.chooseFile">{t('services.chooseFile', 'Choose file')}</span>
                                 <input type="file" class="payloadFile" />
                             </label>
                             <div class="fileInfo" hidden>
                                 <p class="fileName"></p>
-                                <button type="button" class="fileRemove">Remove</button>
+                                <button type="button" class="fileRemove" data-i18n="services.remove">{t('services.remove', 'Remove')}</button>
                             </div>
                             <p class="fileHint"></p>
                             <p class="panelError" role="alert"></p>
@@ -437,6 +439,7 @@ import {
     setText, setFile, clearFile, countChars, truncateChars,
 } from '../services/payloadStore.js';
 import { ensureSession } from '../services/session.js';
+import { t, onLanguageSet } from '../services/i18n.js';
 
 const container = document.getElementById('payloadItems');
 const status    = document.getElementById('payloadStatus');
@@ -448,7 +451,7 @@ const formatSize  = (bytes) => bytes >= 1024 * 1024
     : `${Math.max(1, Math.round(bytes / 1024))} KB`;
 
 // Clones payloadItemTpl and keeps only the panel layout this item needs.
-function createOption(id, name, price, layout) {
+function createOption(id, key, name, price, layout) {
     const node    = itemTpl.content.cloneNode(true);
     const section = node.querySelector('section');
     const label   = section.querySelector('.checkBoxLabel');
@@ -457,7 +460,12 @@ function createOption(id, name, price, layout) {
 
     toggle.id = id;
     label.htmlFor = id;
-    section.querySelector('.itemName').textContent  = name;
+    // The key lets the wave update the name later; the English name is the
+    // fallback if the language has no entry for this item.
+    const nameEl = section.querySelector('.itemName');
+    nameEl.textContent = name;
+    nameEl.dataset.i18n = key;
+    nameEl.dataset.fallback = name;
     section.querySelector('.itemPrice').textContent = price;
 
     if (layout === 'text') panel.querySelector('.filePanel').remove();
@@ -478,7 +486,7 @@ function renderText(textItems, selectedMap) {
         if (i !== current && selectedMap.has(i.itemID)) removeItem(i.itemID);
     }
 
-    const { toggle, panel, priceEl } = createOption('payload-text', 'Text', formatPrice(current.itemPrice), 'text');
+    const { toggle, panel, priceEl } = createOption('payload-text', 'payload.textOption', t('payload.textOption', 'Text'), formatPrice(current.itemPrice), 'text');
 
     const sizeSwitch = panel.querySelector('.sizeSwitch');
     const prototype  = sizeSwitch.querySelector('.sizeOption');
@@ -496,7 +504,8 @@ function renderText(textItems, selectedMap) {
         radio.value  = item.itemID;
         radio.checked = item === current;
         label.htmlFor = radio.id;
-        label.textContent = `${maxOf(item)} chars`;
+        label.textContent = t('payload.chars', '{n} chars').replace('{n}', maxOf(item));
+        label.dataset.max = maxOf(item);
         sizeSwitch.appendChild(option);
         return radio;
     });
@@ -534,7 +543,7 @@ function renderText(textItems, selectedMap) {
         errorEl.textContent = '';
         if (countChars(textarea.value) > maxOf(current)) {
             textarea.value = truncateChars(textarea.value, maxOf(current));
-            errorEl.textContent = `Text can be at most ${maxOf(current)} characters.`;
+            errorEl.textContent = t('payload.tooLong', 'Text can be at most {n} characters.').replace('{n}', maxOf(current));
         }
         updateCounter();
         saveText();
@@ -546,7 +555,7 @@ function renderText(textItems, selectedMap) {
 
         const max = maxOf(next);
         if (countChars(textarea.value) > max) {
-            const ok = confirm(`Your text is longer than ${max} characters. It will be shortened. Continue?`);
+            const ok = confirm(t('payload.confirmTruncate', 'Your text is longer than {n} characters. It will be shortened. Continue?').replace('{n}', max));
             if (!ok) {
                 radios.find((r) => r.value === String(current.itemID)).checked = true;
                 return;
@@ -570,7 +579,7 @@ function renderText(textItems, selectedMap) {
 
 // ── File options (Photo / Audio / Video) ────────────────────────────────────
 function renderFile(item, rule, entry) {
-    const { toggle, panel } = createOption(`payload-${item.itemID}`, item.itemName, formatPrice(item.itemPrice), 'file');
+    const { toggle, panel } = createOption(`payload-${item.itemID}`, `item.${item.itemID}`, t(`item.${item.itemID}`, item.itemName), formatPrice(item.itemPrice), 'file');
 
     const input   = panel.querySelector('.payloadFile');
     const info    = panel.querySelector('.fileInfo');
@@ -624,14 +633,14 @@ function renderFile(item, rule, entry) {
 }
 
 function renderPlain(item, entry) {
-    const { toggle } = createOption(`payload-${item.itemID}`, item.itemName, formatPrice(item.itemPrice), 'plain');
+    const { toggle } = createOption(`payload-${item.itemID}`, `item.${item.itemID}`, t(`item.${item.itemID}`, item.itemName), formatPrice(item.itemPrice), 'plain');
     toggle.checked = Boolean(entry);
     toggle.addEventListener('change', () => toggle.checked ? addItem(item) : removeItem(item.itemID));
 }
 
 async function init() {
     if (!('indexedDB' in window)) {
-        status.textContent = 'Your browser does not support saving options.';
+        status.textContent = t('payload.noSupport', 'Your browser does not support saving options.');
         return;
     }
     try {
@@ -667,12 +676,27 @@ async function init() {
             else renderPlain(item, selectedMap.get(item.itemID));
         }
 
-        status.textContent = container.children.length ? '' : 'No options available';
+        status.textContent = container.children.length ? '' : t('services.noOptions', 'No options available');
     } catch (err) {
         console.error('[PayloadBlock]', err);
-        status.textContent = container.children.length ? '' : 'No options available';
+        status.textContent = container.children.length ? '' : t('services.noOptions', 'No options available');
     }
 }
+
+// Script-built text is not part of the data-i18n wave; refresh it once the
+// switch has finished.
+function refreshLabels() {
+    container.querySelectorAll('.itemName').forEach((el) => {
+        el.textContent = t(el.dataset.i18n, el.dataset.fallback);
+    });
+    container.querySelectorAll('.sizeLabel[data-max]').forEach((el) => {
+        el.textContent = t('payload.chars', '{n} chars').replace('{n}', el.dataset.max);
+    });
+    if (!container.children.length) {
+        status.textContent = t('services.noOptions', 'No options available');
+    }
+}
+onLanguageSet(refreshLabels);
 
 init();
 </script>

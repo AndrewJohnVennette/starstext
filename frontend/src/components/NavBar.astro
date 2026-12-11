@@ -1,13 +1,15 @@
 ---
 import stellarLogo from '../assets/starstext.webp';
 import LanguageMenu from './LanguageMenu.astro';
+import { useI18n } from '../i18n/index.js';
+const { t } = useI18n(Astro);
 //const { services = "/services"} = Astro.props;
 const { services = "/services",news = "/cosmosnews", info="/info"} = Astro.props;
 ---
 <header id="GEV-navBar" class="flex">
             <!-- Company Logo -->
             <div>
-                <img src={stellarLogo.src} alt="Logo of Corp" class="logo">
+                <img src={stellarLogo.src} alt={t('nav.logoAlt', 'StarsText logo')} class="logo">
             </div>
             <!-- Dynamic Hamburger -->
             <button class="mobile-nav-toggle " aria-controls="primary-navigation" aria-expanded="false">
@@ -20,22 +22,22 @@ const { services = "/services",news = "/cosmosnews", info="/info"} = Astro.props
                 <ul data-visible="false" class="primary-navigation flex">
                     <li class="active">
                         <a class="ff-sans-cond uppercase text-white letter-spacing" href="/">
-                            <span aria-hidden="true">Home</span>
+                            <span aria-hidden="true" data-i18n="nav.home">{t('nav.home', 'Home')}</span>
                         </a>
                     </li>
                     <li>
                         <a href={services}>
-                            <span aria-hidden="true">Services</span>
+                            <span aria-hidden="true" data-i18n="nav.services">{t('nav.services', 'Services')}</span>
                         </a>
                     </li>
                     <li>
                         <a href={info}>
-                            <span aria-hidden="true">Info</span>
+                            <span aria-hidden="true" data-i18n="nav.info">{t('nav.info', 'Info')}</span>
                         </a>
                     </li>
                     <li>
                         <a href={news}>
-                            <span aria-hidden="true">News</span>
+                            <span aria-hidden="true" data-i18n="nav.news">{t('nav.news', 'News')}</span>
                         </a>
                     </li>
                     <LanguageMenu />
@@ -77,6 +79,13 @@ const { services = "/services",news = "/cosmosnews", info="/info"} = Astro.props
             border-bottom-left-radius:var(--borderBottomLeftRadius, 50%);
             display: flex;
             gap: var(--gap, 1rem);
+    }
+    /* Drop-down menus (li[data-type="submenu"]): undo the main-menu list styles above */
+    & :global(li[data-type="submenu"] ul){
+            display: flex;
+            flex-direction: column;
+            gap: 1px;
+            border-bottom-left-radius: 0;
     }
     & .logo{
             width: 130px;

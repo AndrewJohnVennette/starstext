@@ -1,8 +1,11 @@
 ---
 // Language selector (disclosure pattern): a toggle button plus a list of
-// buttons. Flags are inline SVG (viewBox 640x480). Translations come later;
-// for now the choice is saved, applied to <html lang>, and announced with a
-// "language-change" event.
+// buttons. Flags are inline SVG (viewBox 640x480). The stored `language-set`
+// value decides the page language; picking one calls services/i18n.js, which
+// saves the value, downloads the dictionary from IndexedDB and runs the wave.
+import { useI18n } from '../i18n/index.js';
+const { lang: pageLang, t } = useI18n(Astro);
+
 const languages = [
     { code: "en", label: "English", country: "USA", flag: "<path fill=\"#bd3d44\" d=\"M0 0h640v480H0\"/><path stroke=\"#fff\" stroke-width=\"37\" d=\"M0 55.3h640M0 129h640M0 203h640M0 277h640M0 351h640M0 425h640\"/><path fill=\"#192f5d\" d=\"M0 0h364.8v258.5H0\"/><marker id=\"us-a\" markerHeight=\"30\" markerWidth=\"30\"><path fill=\"#fff\" d=\"m14 0 9 27L0 10h28L5 27z\"/></marker><path fill=\"none\" marker-mid=\"url(#us-a)\" d=\"m0 0 16 11h61 61 61 61 60L47 37h61 61 60 61L16 63h61 61 61 61 60L47 89h61 61 60 61L16 115h61 61 61 61 60L47 141h61 61 60 61L16 166h61 61 61 61 60L47 192h61 61 60 61L16 218h61 61 61 61 60z\"/>" },
     { code: "es", label: "Español", country: "Spain", flag: "<path fill=\"#aa151b\" d=\"M0 0h640v480H0z\"/><path fill=\"#f1bf00\" d=\"M0 120h640v240H0z\"/>" },
@@ -12,28 +15,28 @@ const languages = [
 ];
 const svg = (inner: string, id: string) =>
     `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 480" class="flag" aria-hidden="true" focusable="false">${inner.replaceAll('us-a', `us-a-${id}`)}</svg>`;
-const fallback = languages[0];
+const fallback = languages.find((lang) => lang.code === pageLang) ?? languages[0];
 ---
-<li class="langMenu">
+<li class="langMenu" data-type="submenu">
     <button type="button" class="langToggle" aria-expanded="false" aria-controls="langList">
-        <span class="langText">Language</span>
+        <span class="langText" data-i18n="nav.language">{t('nav.language', 'Language')}</span>
         <span class="langCurrent" set:html={svg(fallback.flag, 'current')}></span>
         <span class="visuallyHidden langCurrentName">: {fallback.label}</span>
     </button>
 
-    <div id="langList" class="langList" data-open="false">
-    <ul class="langItems">
-        {languages.map((lang, i) => (
-            <li style={`--i: ${i}`}>
-                <button type="button" class="langOption" data-lang={lang.code} lang={lang.code}
-                        aria-current={lang.code === fallback.code ? 'true' : 'false'}>
-                    <Fragment set:html={svg(lang.flag, lang.code)} />
-                    <span>{lang.label}</span>
-                </button>
-            </li>
-        ))}
-    </ul>
-    </div>
+    <section id="langList" class="langList" data-open="false">
+        <ul class="langItems">
+            {languages.map((lang, i) => (
+                <li style={`--i: ${i}`}>
+                    <button type="button" class="langOption" data-lang={lang.code} lang={lang.code}
+                            aria-current={lang.code === fallback.code ? 'true' : 'false'}>
+                        <Fragment set:html={svg(lang.flag, lang.code)} />
+                        <span>{lang.label}</span>
+                    </button>
+                </li>
+            ))}
+        </ul>
+    </section>
 </li>
 
 <style>
@@ -86,8 +89,17 @@ const fallback = languages[0];
         background: hsla(184, 21%, 15%, 0.85);
         box-shadow: 0 8px 40px rgba(0,0,0,.55);
         @supports (backdrop-filter: blur(1rem)) {
-            background: hsla(184, 21%, 25%, 0.1);
-            backdrop-filter: blur(1rem);
+            /* background: hsla(184, 21%, 25%, 0.1);
+            backdrop-filter: blur(1rem); */
+            /* From https://css.glass */
+
+            background: rgba(255, 255, 255, 0.16);
+            border-radius: 16px;
+            box-shadow: 0 4px 30px rgba(0, 0, 0, 0.1);
+            backdrop-filter: blur(8.7px);
+            -webkit-backdrop-filter: blur(8.7px);
+            border: 1px solid rgba(255, 255, 255, 0.35);
+            
         }
 
         opacity: 0;
@@ -117,7 +129,6 @@ const fallback = languages[0];
         list-style: none;
         display: flex;
         flex-direction: column;
-        gap: .15rem;
         min-height: 0;
     }
 
@@ -140,7 +151,7 @@ const fallback = languages[0];
         align-items: center;
         gap: .6rem;
         width: 100%;
-        padding: .45rem .7rem;
+        padding: .15rem .7rem;
         border-radius: 8px;
         cursor: pointer;
         color: var(--textColor);
@@ -197,7 +208,7 @@ const fallback = languages[0];
             padding-top: .75rem;
         }
         .langOption {
-            min-height: 44px;
+            min-height: 32px;
         }
     }
     @media (prefers-reduced-motion: reduce) {
@@ -212,10 +223,7 @@ const fallback = languages[0];
 </style>
 
 <script>
-    const STORAGE_KEY = 'starstextLang';
-    const MATCHES = [
-        ['en', 'en'], ['es', 'es'], ['fr', 'fr'], ['pt', 'pt-BR'], ['it', 'it'],
-    ];
+    import { applyLanguage, getLanguage, onLanguageSet } from '../services/i18n.js';
 
     const menu    = document.querySelector('.langMenu');
     const toggle  = menu.querySelector('.langToggle');
@@ -223,22 +231,10 @@ const fallback = languages[0];
     const current = menu.querySelector('.langCurrent');
     const nameEl  = menu.querySelector('.langCurrentName');
     const options = [...list.querySelectorAll('.langOption')];
-    const codes   = options.map((o) => o.dataset.lang);
 
-    function detectLanguage() {
-        try {
-            const saved = localStorage.getItem(STORAGE_KEY);
-            if (saved && codes.includes(saved)) return saved;
-        } catch { /* storage blocked */ }
-        for (const tag of navigator.languages ?? [navigator.language]) {
-            const base = tag?.toLowerCase().split('-')[0];
-            const match = MATCHES.find(([prefix]) => prefix === base);
-            if (match) return match[1];
-        }
-        return 'en';
-    }
-
-    function applyLanguage(code, { save = false, announce = false } = {}) {
+    // Paint the button (flag + hidden name) for one language. The actual
+    // translation is handled by services/i18n.js.
+    function paint(code) {
         const option = options.find((o) => o.dataset.lang === code) ?? options[0];
         options.forEach((o) => o.setAttribute('aria-current', String(o === option)));
 
@@ -253,14 +249,6 @@ const fallback = languages[0];
         });
         current.replaceChildren(flag);
         nameEl.textContent = `: ${option.querySelector('span').textContent}`;
-
-        document.documentElement.lang = option.dataset.lang;
-        if (save) {
-            try { localStorage.setItem(STORAGE_KEY, option.dataset.lang); } catch { /* storage blocked */ }
-        }
-        if (announce) {
-            window.dispatchEvent(new CustomEvent('language-change', { detail: { lang: option.dataset.lang } }));
-        }
     }
 
     const isOpen = () => list.dataset.open === 'true';
@@ -282,7 +270,10 @@ const fallback = languages[0];
 
     options.forEach((option, index) => {
         option.addEventListener('click', () => {
-            applyLanguage(option.dataset.lang, { save: true, announce: true });
+            paint(option.dataset.lang);
+            // Saves `language-set`, reads the IndexedDB table, runs the wave,
+            // then announces the change. The button updates immediately.
+            applyLanguage(option.dataset.lang);
             close({ focusToggle: true });
         });
         option.addEventListener('keydown', (e) => {
@@ -310,5 +301,8 @@ const fallback = languages[0];
         if (e.relatedTarget && !menu.contains(e.relatedTarget)) close();
     });
 
-    applyLanguage(detectLanguage());
+    // The stored value decides the page language; when the page-load
+    // translation finishes, keep the toggle in sync too.
+    onLanguageSet((lang) => paint(lang));
+    paint(getLanguage());
 </script>

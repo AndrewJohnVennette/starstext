@@ -1,4 +1,5 @@
 const { Pool } = require('pg');
+const { LANGUAGES, translations } = require('./translations');
 
 const pool = new Pool({
     connectionString: process.env.DATABASE_URL,
@@ -64,6 +65,14 @@ async function initDb() {
             article TEXT NOT NULL,
             created_at TIMESTAMPTZ DEFAULT NOW()
         );
+
+        CREATE TABLE IF NOT EXISTS translations (
+            "lang" TEXT NOT NULL,
+            "key"  TEXT NOT NULL,
+            "text" TEXT NOT NULL,
+            updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+            PRIMARY KEY ("lang", "key")
+        );
     `);
 
     // Defensive migration for databases created before the DEFAULT above
@@ -97,6 +106,42 @@ async function initDb() {
             item
         );
     }
+
+    // Seed translations — upserted on every start. The WHERE clause keeps
+    // updated_at stable unless the wording actually changed, so the API's
+    // ETag (a hash of the rows) only moves when something really changed.
+    const translationKeys = Object.keys(translations);
+    const missing = translationKeys.filter((key) =>
+        LANGUAGES.some((lang) => typeof translations[key]?.[lang] !== 'string')
+    );
+    if (missing.length) {
+        throw new Error(`[DB] translations missing a language for: ${missing.join(', ')}`);
+    }
+
+    const seedLangs = [];
+    const seedKeys = [];
+    const seedTexts = [];
+    for (const lang of LANGUAGES) {
+        for (const key of translationKeys) {
+            seedLangs.push(lang);
+            seedKeys.push(key);
+            seedTexts.push(translations[key][lang]);
+        }
+    }
+    await pool.query(
+        `INSERT INTO translations ("lang", "key", "text")
+         SELECT * FROM unnest($1::text[], $2::text[], $3::text[])
+         ON CONFLICT ("lang", "key") DO UPDATE
+            SET "text" = EXCLUDED."text", updated_at = NOW()
+            WHERE translations."text" IS DISTINCT FROM EXCLUDED."text"`,
+        [seedLangs, seedKeys, seedTexts]
+    );
+    // Drop keys or languages that are no longer in db/translations.js.
+    await pool.query(
+        `DELETE FROM translations
+         WHERE NOT ("lang" = ANY($1::text[]) AND "key" = ANY($2::text[]))`,
+        [LANGUAGES, translationKeys]
+    );
 
     // Seed news (only if empty)
     const { rows: [{ count: newsCount }] } = await pool.query('SELECT COUNT(*) AS count FROM news');

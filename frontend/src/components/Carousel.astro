@@ -11,6 +11,8 @@ const { loveURL = "/lovemessage"} = Astro.props;
 const { zodiacURL = "/zodiacmessage"} = Astro.props;
 const { eternityURL = "/eternitymesage"} = Astro.props;
 const { services = "/services"} = Astro.props;
+import { useI18n } from '../i18n/index.js';
+const { t } = useI18n(Astro);
 ---
 <main class="carousel">
     <!-- list item -->
@@ -20,18 +22,13 @@ const { services = "/services"} = Astro.props;
             <div class="content">
                 <div class="author">{companyName}</div>
                 <article>
-                    <h2 class="title">SEND A MESSAGE</h2>
-                    <h2 class="topic">INTO SPACE</h2>
-                    <p class="des">
-                        With us, you can send your phrases,
-                        thoughts, photos, videos into space and share them with the Universe.
-                        Send your message to the deep sky. Leave your mark.
-                        Make your story travel among the stars.
-                    </p>
+                    <h2 class="title" data-i18n="carousel.1.title">{t('carousel.1.title', 'SEND A MESSAGE')}</h2>
+                    <h2 class="topic" data-i18n="carousel.1.topic">{t('carousel.1.topic', 'INTO SPACE')}</h2>
+                    <p class="des" data-i18n="carousel.1.text">{t('carousel.1.text', '                        With us, you can send your phrases,\n                        thoughts, photos, videos into space and share them with the Universe.\n                        Send your message to the deep sky. Leave your mark.\n                        Make your story travel among the stars.')}</p>
                 </article>
                 <div class="buttons">
-                    <a href={messageURL}>SEE MORE </a>
-                    <a href={services}>SELECT SERVICES</a>
+                    <a href={messageURL} data-i18n="carousel.seeMore">{t('carousel.seeMore', 'SEE MORE')}</a>
+                    <a href={services} data-i18n="carousel.selectServices">{t('carousel.selectServices', 'SELECT SERVICES')}</a>
                 </div>
             </div>
         </article>
@@ -40,15 +37,13 @@ const { services = "/services"} = Astro.props;
             <div class="content">
                 <div class="author">{companyName}</div>
                 <article>
-                    <h2 class="title">SEND LOVE MESSAGE,</h2>
-                    <h2 class="topic">BEYOND TIME</h2>
-                    <p class="des">
-                        An unsaid 'I love you.' A farewell that should have reached farther. Share your feelings with the universe. Write it. Send it. Let your love travel across galaxies. Send your love message to space.
-                    </p>
+                    <h2 class="title" data-i18n="carousel.2.title">{t('carousel.2.title', 'SEND LOVE MESSAGE,')}</h2>
+                    <h2 class="topic" data-i18n="carousel.2.topic">{t('carousel.2.topic', 'BEYOND TIME')}</h2>
+                    <p class="des" data-i18n="carousel.2.text">{t('carousel.2.text', "                        An unsaid 'I love you.' A farewell that should have reached farther. Share your feelings with the universe. Write it. Send it. Let your love travel across galaxies. Send your love message to space.")}</p>
                 </article>
                 <div class="buttons">
-                    <a href={loveURL}>SEE MORE </a>
-                    <a href={services}>SELECT SERVICES</a>
+                    <a href={loveURL} data-i18n="carousel.seeMore">{t('carousel.seeMore', 'SEE MORE')}</a>
+                    <a href={services} data-i18n="carousel.selectServices">{t('carousel.selectServices', 'SELECT SERVICES')}</a>
                 </div>
             </div>
         </article>
@@ -57,15 +52,13 @@ const { services = "/services"} = Astro.props;
             <div class="content">
                 <div class="author">{companyName}</div>
                 <article>
-                    <h2 class="title">SEND A MESSAGE TO</h2>
-                    <h2 class="topic">YOUR ZODIAC SIGN</h2>
-                    <p class="des">
-                        Now you can send a message straight to your zodiac sign—the one you pick: Aries, Taurus, Gemini, Cancer, Leo, Virgo, Libra, Scorpio, Sagittarius, Capricorn, Aquarius, or Pisces. Connect with them. The sky is online just for you now.
-                    </p>
+                    <h2 class="title" data-i18n="carousel.3.title">{t('carousel.3.title', 'SEND A MESSAGE TO')}</h2>
+                    <h2 class="topic" data-i18n="carousel.3.topic">{t('carousel.3.topic', 'YOUR ZODIAC SIGN')}</h2>
+                    <p class="des" data-i18n="carousel.3.text">{t('carousel.3.text', '                        Now you can send a message straight to your zodiac sign—the one you pick: Aries, Taurus, Gemini, Cancer, Leo, Virgo, Libra, Scorpio, Sagittarius, Capricorn, Aquarius, or Pisces. Connect with them. The sky is online just for you now.')}</p>
                 </article>
                 <div class="buttons">
-                    <a href={zodiacURL}>SEE MORE </a>
-                    <a href={services}>SELECT SERVICES</a>
+                    <a href={zodiacURL} data-i18n="carousel.seeMore">{t('carousel.seeMore', 'SEE MORE')}</a>
+                    <a href={services} data-i18n="carousel.selectServices">{t('carousel.selectServices', 'SELECT SERVICES')}</a>
                 </div>
             </div>
         </article>
@@ -74,15 +67,13 @@ const { services = "/services"} = Astro.props;
             <div class="content">
                 <div class="author">{companyName}</div>
                 <article>
-                    <h2 class="title">SEND YOUR MESSAGE YOU</h2>
-                    <h2 class="topic">WANT STRAIGHT TO ETERNITY</h2>
-                    <p class="des">
-                        Want to send a message to an Eternal Love—for someone no longer here with you? Let your words travel across galaxies. Send your message to the deep heavens right now. Don’t wait. Make your words last forever, leaving your trace in the endless universe.
-                    </p>
+                    <h2 class="title" data-i18n="carousel.4.title">{t('carousel.4.title', 'SEND YOUR MESSAGE YOU')}</h2>
+                    <h2 class="topic" data-i18n="carousel.4.topic">{t('carousel.4.topic', 'WANT STRAIGHT TO ETERNITY')}</h2>
+                    <p class="des" data-i18n="carousel.4.text">{t('carousel.4.text', '                        Want to send a message to an Eternal Love—for someone no longer here with you? Let your words travel across galaxies. Send your message to the deep heavens right now. Don’t wait. Make your words last forever, leaving your trace in the endless universe.')}</p>
                 </article>
                 <div class="buttons">
-                    <a href={eternityURL}>SEE MORE </a>
-                    <a href={services}>SELECT SERVICES</a>
+                    <a href={eternityURL} data-i18n="carousel.seeMore">{t('carousel.seeMore', 'SEE MORE')}</a>
+                    <a href={services} data-i18n="carousel.selectServices">{t('carousel.selectServices', 'SELECT SERVICES')}</a>
                 </div>
             </div>
         </article>
@@ -92,9 +83,7 @@ const { services = "/services"} = Astro.props;
         <div class="item">
             <img src={mainImage01.src}>
             <div class="content">
-                <div class="title">
-                    MESSAGE
-                </div>
+                <div class="title" data-i18n="carousel.label.message">{t('carousel.label.message', 'MESSAGE')}</div>
                 <!-- <div class="description">
                     Description
                 </div> -->
@@ -103,9 +92,7 @@ const { services = "/services"} = Astro.props;
         <div class="item">
             <img src={mainImage02.src}>
             <div class="content">
-                <div class="title">
-                    LOVE
-                </div>
+                <div class="title" data-i18n="carousel.label.love">{t('carousel.label.love', 'LOVE')}</div>
                 <!-- <div class="description">
                     Description
                 </div> -->
@@ -114,9 +101,7 @@ const { services = "/services"} = Astro.props;
         <div class="item">
             <img src={mainImage03.src}>
             <div class="content">
-                <div class="title">
-                    ZODIAC
-                </div>
+                <div class="title" data-i18n="carousel.label.zodiac">{t('carousel.label.zodiac', 'ZODIAC')}</div>
                 <!-- <div class="description">
                     Description
                 </div> -->
@@ -125,9 +110,7 @@ const { services = "/services"} = Astro.props;
         <div class="item">
             <img src={mainImage04.src}>
             <div class="content">
-                <div class="title">
-                    ETERNITY
-                </div>
+                <div class="title" data-i18n="carousel.label.eternity">{t('carousel.label.eternity', 'ETERNITY')}</div>
                 <!-- <div class="description">
                     Description
                 </div> -->

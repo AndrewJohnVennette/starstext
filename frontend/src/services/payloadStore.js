@@ -2,6 +2,7 @@
 // IndexedDB database "payload" until they are uploaded to the server.
 // Limits come from each item's "itemWeight" in the database:
 // characters for Text items, megabytes (MB) for Photo / Audio / Video.
+import { t } from './i18n.js';
 
 const DB_NAME = 'payload';
 const DB_VERSION = 1;
@@ -95,23 +96,23 @@ export function truncateChars(text, max) {
 
 export async function setText(itemID, text) {
     const entry = await getEntry(itemID);
-    if (!entry) throw new Error('Item is not selected.');
+    if (!entry) throw new Error(t('payload.errNotSelected', 'Item is not selected.'));
     const rule = ruleFor(entry);
-    if (rule?.kind !== 'text') throw new Error('Not a text item.');
-    if (countChars(text) > rule.maxChars) throw new Error(`Text must be ${rule.maxChars} characters or less.`);
+    if (rule?.kind !== 'text') throw new Error(t('payload.errNotText', 'Not a text item.'));
+    if (countChars(text) > rule.maxChars) throw new Error(t('payload.errTextMax', 'Text must be {n} characters or less.').replace('{n}', rule.maxChars));
     return run('readwrite', (s) => s.put({ ...entry, text }));
 }
 
 export function validateFile(item, file) {
     const rule = ruleFor(item);
-    if (!rule || rule.kind === 'text') throw new Error('This item does not accept files.');
-    if (!rule.types.includes(file.type)) throw new Error(`Only ${rule.label} files are allowed.`);
-    if (file.size > rule.maxBytes) throw new Error(`File too large (max ${rule.maxMB} MB).`);
+    if (!rule || rule.kind === 'text') throw new Error(t('payload.errNoFiles', 'This item does not accept files.'));
+    if (!rule.types.includes(file.type)) throw new Error(t('payload.errFileType', 'Only {types} files are allowed.').replace('{types}', rule.label));
+    if (file.size > rule.maxBytes) throw new Error(t('payload.errFileSize', 'File too large (max {n} MB).').replace('{n}', rule.maxMB));
 }
 
 export async function setFile(itemID, file) {
     const entry = await getEntry(itemID);
-    if (!entry) throw new Error('Item is not selected.');
+    if (!entry) throw new Error(t('payload.errNotSelected', 'Item is not selected.'));
     validateFile(entry, file);
     return run('readwrite', (s) => s.put({
         ...entry, file, fileName: file.name, mimeType: file.type, size: file.size,

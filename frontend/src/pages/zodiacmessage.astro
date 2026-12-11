@@ -4,6 +4,8 @@ import InfiniteSlider from '../components/InfiniteSlider.astro';
 import StockTicker from '../components/StockTicker.astro';
 import Carousel from '../components/Carousel.astro';
 import SeeMoreInfo from '../components/SeeMoreInfo.astro';
+import { useI18n } from '../i18n/index.js';
+const { t } = useI18n(Astro);
 const { services = "/services"} = Astro.props;
 
 import mainImage04 from '../assets/images/background/04star-bottle-1.webp';
@@ -13,10 +15,10 @@ import mainImage04 from '../assets/images/background/04star-bottle-1.webp';
 const Name = "StarsText";
 ---
 <Layout title={Name}>
-    <SeeMoreInfo titleColum2 = "SEND YOUR MESSAGE TO THE ZODIAC, NON-STOP", titleColum3 = "Can messages be sent to my <br> sign of the zodiac?">
+    <SeeMoreInfo titleColum2={t('zodiac.title2', 'SEND YOUR MESSAGE TO THE ZODIAC, NON-STOP')} titleColum3={t('zodiac.title3', 'Can messages be sent to my <br> sign of the zodiac?')} keyColum2="zodiac.title2" keyColum3="zodiac.title3">
         <p slot="column2">
             You can now connect with the constellation that represents your zodiac sign. Send your message to the Zodiac.
-            <a class="blink-02" href={services}>To send your Message, just click here.</a>
+            <a class="blink-02" href={services} data-i18n="cta.sendHere">{t('cta.sendHere', 'To send your message, just click here.')}</a>
             Establish a bond with the stars that have accompanied you since your birth. Let your energy travel toward them. Communicate with your sign like never before.
             The stars that form your sign are light-years away, but that light still reaches us. Now, through our website, you can send an encoded message to the celestial region where your zodiac constellation resides.
             Each zodiac constellation is a myth suspended in the sky. Send your message to the constellation that holds the sign you choose. Let your story become inscribed in the epic of the firmament. Connect with the energy of your sign. Send a message to the sky that witnessed your birth. Now you can do it.

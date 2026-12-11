@@ -4,8 +4,9 @@ import UserBlock from '../components/UserBlock.astro';
 import DestinationBlock from '../components/DestinationBlock.astro';
 import PayloadBlock from '../components/PayloadBlock.astro';
 import PreSend from '../components/PreSend.astro';
+import { useI18n } from '../i18n/index.js';
+const { t } = useI18n(Astro);
 const Name = "StarsText";
-
 ---
 <Layout title={Name}>
     <UserBlock/>
@@ -28,10 +29,10 @@ const Name = "StarsText";
                 <circle cx="24" cy="34" r="2.2" fill="currentColor"/>
             </svg>
         </div>
-        <h2 id="sw-modal-title">Mission Incomplete</h2>
-        <p id="sw-modal-body">Please complete all required fields before proceeding.</p>
+        <h2 id="sw-modal-title" data-i18n="services.modalTitle">{t('services.modalTitle', 'Mission Incomplete')}</h2>
+        <p id="sw-modal-body" data-i18n="services.modalBody">{t('services.modalBody', 'Please complete all required fields before proceeding.')}</p>
         <ul id="sw-modal-issues"></ul>
-        <button id="sw-modal-close" autofocus>Got it</button>
+        <button id="sw-modal-close" autofocus data-i18n="services.modalClose">{t('services.modalClose', 'Got it')}</button>
     </div>
 </div>
 
@@ -169,6 +170,7 @@ const Name = "StarsText";
 </style>
 
 <script>
+import { t } from '../services/i18n.js';
 // =============================================================================
 // services.astro — Validation-on-submit orchestrator
 //
@@ -206,11 +208,11 @@ document.addEventListener('DOMContentLoaded', () => {
         const ln = lnInput?.value.trim() ?? '';
         const em = emInput?.value.trim()  ?? '';
 
-        if (!fn)              issues.push('First name is required.');
-        if (!ln)              issues.push('Last name is required.');
-        if (!validEmail(em))  issues.push('A valid email address is required.');
-        if (!destSelect?.value) issues.push('Please select a destination.');
-        if (!payloadCheckboxes().some(cb => cb.checked)) issues.push('Select at least one payload option (Text, Photo, Audio, or Video).');
+        if (!fn)              issues.push(t('services.errFirstName', 'First name is required.'));
+        if (!ln)              issues.push(t('services.errLastName', 'Last name is required.'));
+        if (!validEmail(em))  issues.push(t('services.errEmail', 'A valid email address is required.'));
+        if (!destSelect?.value) issues.push(t('services.errDestination', 'Please select a destination.'));
+        if (!payloadCheckboxes().some(cb => cb.checked)) issues.push(t('services.errPayload', 'Select at least one payload option (Text, Photo, Audio, or Video).'));
 
         return issues;
     }

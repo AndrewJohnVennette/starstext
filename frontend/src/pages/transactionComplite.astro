@@ -1,6 +1,8 @@
 ---
 import Layout from '../layouts/Layout.astro';
-const Name = "StarsText — Mission Confirmed";
+import { useI18n } from '../i18n/index.js';
+const { t } = useI18n(Astro);
+const Name = t('done.pageTitle', 'StarsText — Mission Confirmed');
 ---
 
 <Layout title={Name}>
@@ -16,17 +18,16 @@ const Name = "StarsText — Mission Confirmed";
                 </svg>
             </div>
 
-            <h1 class="success-title">Mission Confirmed</h1>
-            <p class="success-subtitle">Your transaction was completed successfully.</p>
+            <h1 class="success-title" data-i18n="done.title">{t('done.title', 'Mission Confirmed')}</h1>
+            <p class="success-subtitle" data-i18n="done.body">{t('done.body', 'Your transaction was completed successfully.')}</p>
 
             <div class="success-divider"></div>
 
-            <p class="success-body">
-                Your message is now queued for transmission. A confirmation
-                receipt has been sent to the email address provided.
+            <p class="success-body" data-i18n="done.receipt">
+                {t('done.receipt', 'Your message is now queued for transmission. A confirmation receipt has been sent to the email address provided.')}
             </p>
 
-            <a href="/" class="back-btn">Return to Home</a>
+            <a href="/" class="back-btn" data-i18n="done.home">{t('done.home', 'Return to Home')}</a>
 
         </div>
 

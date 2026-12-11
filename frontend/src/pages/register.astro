@@ -1,10 +1,12 @@
 ---
 import Layout from '../layouts/Layout.astro';
+import { useI18n } from '../i18n/index.js';
+const { t } = useI18n(Astro);
 ---
-<Layout title="Register">
-  <h1>Create Your Account</h1>
-  <p style="color: #666; margin: 0.5rem 0 2rem;">
-    Fill in all three fields and we'll do the rest.
+<Layout title={t('register.title', 'Create Your Account')}>
+  <h1 data-i18n="register.title">{t('register.title', 'Create Your Account')}</h1>
+  <p style="color: #666; margin: 0.5rem 0 2rem;" data-i18n="register.subtitle">
+    {t('register.subtitle', "Fill in all three fields and we'll do the rest.")}
   </p>
 
   <!-- Registration form -->
@@ -19,11 +21,12 @@ import Layout from '../layouts/Layout.astro';
         <label for="firstName" style="
           display: block; font-weight: 600;
           font-size: 0.85rem; margin-bottom: 0.4rem; color: #444;
-        ">First name</label>
+        " data-i18n="register.firstName">{t('register.firstName', 'First name')}</label>
         <input
           id="firstName"
           type="text"
-          placeholder="e.g. Neil"
+          placeholder={t('register.firstPlaceholder', 'e.g. Neil')}
+          data-i18n-attr="placeholder:register.firstPlaceholder"
           autocomplete="given-name"
           style="
             width: 100%; padding: 0.75rem 1rem;
@@ -38,11 +41,12 @@ import Layout from '../layouts/Layout.astro';
         <label for="lastName" style="
           display: block; font-weight: 600;
           font-size: 0.85rem; margin-bottom: 0.4rem; color: #444;
-        ">Last name</label>
+        " data-i18n="register.lastName">{t('register.lastName', 'Last name')}</label>
         <input
           id="lastName"
           type="text"
-          placeholder="e.g. Armstrong"
+          placeholder={t('register.lastPlaceholder', 'e.g. Armstrong')}
+          data-i18n-attr="placeholder:register.lastPlaceholder"
           autocomplete="family-name"
           style="
             width: 100%; padding: 0.75rem 1rem;
@@ -57,11 +61,12 @@ import Layout from '../layouts/Layout.astro';
         <label for="email" style="
           display: block; font-weight: 600;
           font-size: 0.85rem; margin-bottom: 0.4rem; color: #444;
-        ">Email address</label>
+        " data-i18n="register.email">{t('register.email', 'Email address')}</label>
         <input
           id="email"
           type="email"
-          placeholder="e.g. neil@nasa.gov"
+          placeholder={t('register.emailPlaceholder', 'e.g. neil@nasa.gov')}
+          data-i18n-attr="placeholder:register.emailPlaceholder"
           autocomplete="email"
           style="
             width: 100%; padding: 0.75rem 1rem;
@@ -80,12 +85,13 @@ import Layout from '../layouts/Layout.astro';
           width: 8px; height: 8px; border-radius: 50%;
           background: #ddd; flex-shrink: 0; transition: background 0.2s;
         "></span>
-        <span id="status-text">Enter your details above</span>
+        <span id="status-text" data-i18n="register.enterDetails">{t('register.enterDetails', 'Enter your details above')}</span>
       </div>
 
       <!-- Submit button — disabled until all fields filled -->
       <button
         id="submit-btn"
+        data-i18n="register.submit"
         disabled
         style="
           width: 100%; padding: 0.85rem;
@@ -95,7 +101,7 @@ import Layout from '../layouts/Layout.astro';
           transition: background 0.25s, transform 0.1s;
         "
       >
-        Complete registration
+        {t('register.submit', 'Complete registration')}
       </button>
     </div>
   </div>
@@ -107,16 +113,17 @@ import Layout from '../layouts/Layout.astro';
       border-radius: 16px; padding: 2.5rem; text-align: center;
     ">
       <div style="font-size: 3rem; margin-bottom: 1rem;">&#10024;</div>
-      <h2 style="color: #166534; margin-bottom: 0.75rem;">You're registered!</h2>
+      <h2 style="color: #166534; margin-bottom: 0.75rem;" data-i18n="register.doneTitle">{t('register.doneTitle', "You're registered!")}</h2>
       <p id="success-message" style="color: #15803d; margin-bottom: 1.5rem;"></p>
       <p style="color: #4a7c59; font-size: 0.9rem;">
-        A welcome email has been sent to <strong id="success-email"></strong>.
-        Check your inbox (and spam folder, just in case).
+        <span data-i18n="register.successBefore">{t('register.successBefore', 'A welcome email has been sent to')}</span>
+        <strong id="success-email"></strong><span data-i18n="register.successAfter">{t('register.successAfter', '. Check your inbox (and spam folder, just in case).')}</span>
       </p>
     </div>
   </div>
 
   <script>
+    import { t } from '../services/i18n.js';
     const firstNameEl = document.getElementById('firstName');
     const lastNameEl  = document.getElementById('lastName');
     const emailEl     = document.getElementById('email');
@@ -143,16 +150,18 @@ import Layout from '../layouts/Layout.astro';
       // Update status indicator
       if (filled === 0) {
         statusDot.style.background = '#ddd';
-        statusText.textContent = 'Enter your details above';
+        statusText.textContent = t('register.enterDetails', 'Enter your details above');
       } else if (filled < 3) {
         statusDot.style.background = '#f59e0b';
-        statusText.textContent = `${3 - filled} field${3 - filled > 1 ? 's' : ''} remaining`;
+        statusText.textContent = (3 - filled === 1
+          ? t('register.fieldRemaining', '{n} field remaining')
+          : t('register.fieldsRemaining', '{n} fields remaining')).replace('{n}', 3 - filled);
       } else if (!emailOk) {
         statusDot.style.background = '#f59e0b';
-        statusText.textContent = 'Enter a valid email address';
+        statusText.textContent = t('register.invalidEmail', 'Enter a valid email address');
       } else {
         statusDot.style.background = '#22c55e';
-        statusText.textContent = 'Ready to register!';
+        statusText.textContent = t('register.ready', 'Ready to register!');
       }
 
       // Enable/disable button
@@ -175,7 +184,7 @@ import Layout from '../layouts/Layout.astro';
       const lastName  = lastNameEl.value.trim();
       const email     = emailEl.value.trim();
 
-      submitBtn.textContent = 'Registering...';
+      submitBtn.textContent = t('register.registering', 'Registering…');
       submitBtn.disabled = true;
 
       try {
@@ -196,15 +205,15 @@ import Layout from '../layouts/Layout.astro';
         } else {
           // Show inline error
           statusDot.style.background = '#ef4444';
-          statusText.textContent = data.error || 'Something went wrong. Try again.';
-          submitBtn.textContent = 'Complete registration';
+          statusText.textContent = data.error || t('register.error', 'Something went wrong. Try again.');
+          submitBtn.textContent = t('register.submit', 'Complete registration');
           submitBtn.disabled = false;
           submitBtn.style.background = '#1a1a2e';
         }
       } catch (err) {
         statusDot.style.background = '#ef4444';
-        statusText.textContent = 'Network error — is the server running?';
-        submitBtn.textContent = 'Complete registration';
+        statusText.textContent = t('register.networkError', 'Network error — is the server running?');
+        submitBtn.textContent = t('register.submit', 'Complete registration');
         submitBtn.disabled = false;
         submitBtn.style.background = '#1a1a2e';
       }

@@ -1,4 +1,6 @@
 ---
+import { useI18n } from '../i18n/index.js';
+const { t } = useI18n(Astro);
 const apiUrl = import.meta.env.PUBLIC_API_URL;
 ---
 
@@ -7,61 +9,61 @@ const apiUrl = import.meta.env.PUBLIC_API_URL;
     <!-- ══════════════════════════════════════════════════════
          Invoice Table — reads checked payload from PayloadBlock
          ══════════════════════════════════════════════════════ -->
-    <section class="InvoiceTable" id="invoiceTable" aria-label="Order summary">
-        <h3 class="invoice-title">Order Summary</h3>
+    <section class="InvoiceTable" id="invoiceTable" aria-label={t('pay.orderSummary', 'Order Summary')} data-i18n-attr="aria-label:pay.orderSummary">
+        <h3 class="invoice-title" data-i18n="pay.orderSummary">{t('pay.orderSummary', 'Order Summary')}</h3>
         <table id="invoiceTableEl">
             <thead>
                 <tr>
-                    <th>Item</th>
-                    <th>Price</th>
+                    <th data-i18n="pay.item">{t('pay.item', 'Item')}</th>
+                    <th data-i18n="pay.price">{t('pay.price', 'Price')}</th>
                 </tr>
             </thead>
             <tbody id="invoiceRows"></tbody>
             <tfoot>
                 <tr class="invoice-total-row">
-                    <td>Total</td>
+                    <td data-i18n="pay.total">{t('pay.total', 'Total')}</td>
                     <td id="invoiceTotal">$0.00</td>
                 </tr>
             </tfoot>
         </table>
-        <p class="invoice-empty" id="invoiceEmpty">No items selected yet.</p>
+        <p class="invoice-empty" id="invoiceEmpty" data-i18n="pay.noItems">{t('pay.noItems', 'No items selected yet.')}</p>
     </section>
 
     <!-- Payment tabs: 1 = Credit Card (working), 2 / 3 = visual placeholders -->
     <gea_pay-tab class="paymentTabs">
         <content>
-            <title>Credit Card</title>
+            <title data-i18n="pay.creditCard">{t('pay.creditCard', 'Credit Card')}</title>
             <main>
                 <section class="servicePage">
                     <article class="card card-payment" id="card-payment">
-                        <label>Payment Info</label>
+                        <label data-i18n="pay.paymentInfo">{t('pay.paymentInfo', 'Payment Info')}</label>
 
                         <section class="inputBoxData">
                             <input type="text" id="cardNumber" required maxlength="19"
                                 autocomplete="cc-number" inputmode="numeric" placeholder="">
-                            <label for="cardNumber">Card Number</label>
+                            <label for="cardNumber" data-i18n="pay.cardNumber">{t('pay.cardNumber', 'Card Number')}</label>
                         </section>
 
                         <section class="inputBoxData">
                             <input type="text" id="cardName" required
                                 autocomplete="cc-name" placeholder="">
-                            <label for="cardName">Cardholder Name</label>
+                            <label for="cardName" data-i18n="pay.cardholder">{t('pay.cardholder', 'Cardholder Name')}</label>
                         </section>
 
                         <section class="inputBoxData">
                             <input type="text" id="expDate" required maxlength="5"
                                 autocomplete="cc-exp" inputmode="numeric" placeholder="">
-                            <label for="expDate">Expiry Date — MM/YY</label>
+                            <label for="expDate" data-i18n="pay.expiry">{t('pay.expiry', 'Expiry Date — MM/YY')}</label>
                         </section>
 
                         <section class="inputBoxData">
                             <input type="text" id="CVC" required maxlength="4"
                                 autocomplete="cc-csc" inputmode="numeric" placeholder="">
-                            <label for="CVC">CVC</label>
+                            <label for="CVC" data-i18n="pay.cvc">{t('pay.cvc', 'CVC')}</label>
                         </section>
 
                         <div id="pay-btn-wrap" style="display:none; text-align:center; margin-top:1.5rem;">
-                            <button id="payBtn" type="button">Pay Now</button>
+                            <button id="payBtn" type="button" data-i18n="pay.payNow">{t('pay.payNow', 'Pay Now')}</button>
                         </div>
 
                     </article>
@@ -70,32 +72,32 @@ const apiUrl = import.meta.env.PUBLIC_API_URL;
         </content>
 
         <content>
-            <title>Mercado Pago</title>
+            <title data-i18n="pay.mercadoPago">{t('pay.mercadoPago', 'Mercado Pago')}</title>
             <main>
                 <section class="servicePage">
                     <article class="card card-payment card-placeholder" id="card-payment-2" aria-disabled="true">
-                        <label>Mercado Pago</label>
+                        <label data-i18n="pay.mercadoPago">{t('pay.mercadoPago', 'Mercado Pago')}</label>
 
-                        <p class="comingSoon">Coming soon</p>
+                        <p class="comingSoon" data-i18n="pay.comingSoon">{t('pay.comingSoon', 'Coming soon')}</p>
 
                         <section class="inputBoxData">
                             <input type="text" id="cardNumber-2" disabled placeholder="">
-                            <label for="cardNumber-2">Card Number</label>
+                            <label for="cardNumber-2" data-i18n="pay.cardNumber">{t('pay.cardNumber', 'Card Number')}</label>
                         </section>
 
                         <section class="inputBoxData">
                             <input type="text" id="cardName-2" disabled placeholder="">
-                            <label for="cardName-2">Cardholder Name</label>
+                            <label for="cardName-2" data-i18n="pay.cardholder">{t('pay.cardholder', 'Cardholder Name')}</label>
                         </section>
 
                         <section class="inputBoxData">
                             <input type="text" id="expDate-2" disabled placeholder="">
-                            <label for="expDate-2">Expiry Date — MM/YY</label>
+                            <label for="expDate-2" data-i18n="pay.expiry">{t('pay.expiry', 'Expiry Date — MM/YY')}</label>
                         </section>
 
                         <section class="inputBoxData">
                             <input type="text" id="CVC-2" disabled placeholder="">
-                            <label for="CVC-2">CVC</label>
+                            <label for="CVC-2" data-i18n="pay.cvc">{t('pay.cvc', 'CVC')}</label>
                         </section>
                     </article>
                 </section>
@@ -103,32 +105,32 @@ const apiUrl = import.meta.env.PUBLIC_API_URL;
         </content>
 
         <content>
-            <title>Crypto</title>
+            <title data-i18n="pay.crypto">{t('pay.crypto', 'Crypto')}</title>
             <main>
                 <section class="servicePage">
                     <article class="card card-payment card-placeholder" id="card-payment-3" aria-disabled="true">
-                        <label>Crypto</label>
+                        <label data-i18n="pay.crypto">{t('pay.crypto', 'Crypto')}</label>
 
-                        <p class="comingSoon">Coming soon</p>
+                        <p class="comingSoon" data-i18n="pay.comingSoon">{t('pay.comingSoon', 'Coming soon')}</p>
 
                         <section class="inputBoxData">
                             <input type="text" id="cardNumber-3" disabled placeholder="">
-                            <label for="cardNumber-3">Card Number</label>
+                            <label for="cardNumber-3" data-i18n="pay.cardNumber">{t('pay.cardNumber', 'Card Number')}</label>
                         </section>
 
                         <section class="inputBoxData">
                             <input type="text" id="cardName-3" disabled placeholder="">
-                            <label for="cardName-3">Cardholder Name</label>
+                            <label for="cardName-3" data-i18n="pay.cardholder">{t('pay.cardholder', 'Cardholder Name')}</label>
                         </section>
 
                         <section class="inputBoxData">
                             <input type="text" id="expDate-3" disabled placeholder="">
-                            <label for="expDate-3">Expiry Date — MM/YY</label>
+                            <label for="expDate-3" data-i18n="pay.expiry">{t('pay.expiry', 'Expiry Date — MM/YY')}</label>
                         </section>
 
                         <section class="inputBoxData">
                             <input type="text" id="CVC-3" disabled placeholder="">
-                            <label for="CVC-3">CVC</label>
+                            <label for="CVC-3" data-i18n="pay.cvc">{t('pay.cvc', 'CVC')}</label>
                         </section>
                     </article>
                 </section>
@@ -357,19 +359,17 @@ const apiUrl = import.meta.env.PUBLIC_API_URL;
     import '../web-components/gea_pay-tab.js';
 </script>
 
-<!-- <script define:vars={{ TEXT_PRICE, PICTURE_PRICE, AUDIO_PRICE, VIDEO_PRICE, apiUrl }}> -->
-<script define:vars={{}}>
-// ═══════════════════════════════════════════════════════════════════════════
-// ALL const declarations first — define:vars wraps this in a block scope,
-// so anything referenced before its declaration hits the temporal dead zone.
-// ═══════════════════════════════════════════════════════════════════════════
+<script>
+import { t, onLanguageSet } from '../services/i18n.js';
+
+const API_BASE = (import.meta.env.PUBLIC_API_URL ?? 'http://localhost:3000').replace(/\/+$/, '');
 
 // ── Catalogue ─────────────────────────────────────────────────────────────
 const CATALOGUE = [
-    { id: 'Text1',    label: 'Text',    envValue: TEXT_PRICE    },
-    { id: 'Picture1', label: 'Picture', envValue: PICTURE_PRICE },
-    { id: 'Audio1',   label: 'Audio',   envValue: AUDIO_PRICE   },
-    { id: 'Video1',   label: 'Video',   envValue: VIDEO_PRICE   },
+    { id: 'Text1',    key: 'item.Text1',    label: 'Text',    envValue: import.meta.env.PUBLIC_TEXT_PRICE    },
+    { id: 'Picture1', key: 'item.Picture1', label: 'Picture', envValue: import.meta.env.PUBLIC_PICTURE_PRICE },
+    { id: 'Audio1',   key: 'item.Audio1',   label: 'Audio',   envValue: import.meta.env.PUBLIC_AUDIO_PRICE   },
+    { id: 'Video1',   key: 'item.Video1',   label: 'Video',   envValue: import.meta.env.PUBLIC_VIDEO_PRICE   },
 ];
 
 // ── Regex validators ──────────────────────────────────────────────────────
@@ -438,7 +438,12 @@ function rebuildInvoice() {
         totalCents += Math.round(price * 100);
 
         const tr = document.createElement('tr');
-        tr.innerHTML = `<td>${item.label}</td><td>$${price.toFixed(2)}</td>`;
+        const nameCell = document.createElement('td');
+        nameCell.dataset.i18n = item.key;
+        nameCell.textContent = t(item.key, item.label);
+        const priceCell = document.createElement('td');
+        priceCell.textContent = `$${price.toFixed(2)}`;
+        tr.append(nameCell, priceCell);
         invoiceRows.appendChild(tr);
     }
 
@@ -514,10 +519,10 @@ elCVC.addEventListener('blur', () => {
 // Stripe submit
 payBtn.addEventListener('click', async () => {
     payBtn.disabled = true;
-    payBtn.textContent = 'Processing…';
+    payBtn.textContent = t('pay.processing', 'Processing…');
 
     try {
-        const res = await fetch(`${apiUrl}/create-payment-intent`, {
+        const res = await fetch(`${API_BASE}/create-payment-intent`, {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
             body: JSON.stringify({
@@ -534,21 +539,37 @@ payBtn.addEventListener('click', async () => {
                 if (error) throw new Error(error.message);
                 window.location.href = '/success';
             } else {
-                throw new Error('3D Secure required but Stripe.js is not loaded.');
+                throw new Error(t('pay.err3ds', '3D Secure required but Stripe.js is not loaded.'));
             }
         } else if (data.success) {
             window.location.href = data.redirectUrl ?? '/success';
         } else {
-            throw new Error(data.error ?? 'Payment failed.');
+            throw new Error(data.error ?? t('pay.errFailed', 'Payment failed.'));
         }
 
     } catch (err) {
         console.error('[PaymentMethod] Stripe error:', err.message);
-        payBtn.textContent = 'Error — try again';
+        payBtn.textContent = t('pay.errTryAgain', 'Error — try again');
         payBtn.disabled = false;
     }
 });
 
 // ── Initial render ────────────────────────────────────────────────────────
 rebuildInvoice();
+
+// Item names and the pay button are written by this script; refresh them once
+// the language wave has finished. The tab labels live in the web component's
+// shadow DOM, so copy the freshly translated <title> texts across by hand.
+onLanguageSet(() => {
+    rebuildInvoice();
+    if (!payBtn.disabled) payBtn.textContent = t('pay.payNow', 'Pay Now');
+
+    document.querySelectorAll('gea_pay-tab').forEach((tabs) => {
+        const titles = [...tabs.querySelectorAll(':scope > content > title')]
+            .map((title) => title.textContent.trim());
+        tabs.shadowRoot?.querySelectorAll('.tabs label').forEach((label, index) => {
+            if (titles[index]) label.textContent = titles[index];
+        });
+    });
+});
 </script>
